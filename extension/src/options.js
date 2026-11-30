@@ -31,6 +31,8 @@
     'observeOnly',
     'nudgeOnApprove',
     'nudgeOnMerge',
+    'nudgeOnUnresolvedComments',
+    'nudgeOnUncheckedChecklist',
     'skipOwnPrMerge',
     'scrollNudgeEnabled',
     'descriptionNudgeEnabled',
@@ -73,6 +75,27 @@
       .filter(Boolean);
   }
 
+  function renderPackMeta(packId) {
+    const select = document.getElementById('humorPackSelect');
+    const tagline = document.getElementById('packTagline');
+    if (select) select.value = packId || 'playful';
+    const pack = RN.HUMOR_PACKS && RN.HUMOR_PACKS[packId];
+    if (tagline) {
+      tagline.textContent = pack
+        ? pack.tagline
+        : 'Custom message set — edit freely or export as JSON to share with your team.';
+    }
+  }
+
+  function renderMessagesToFields(msgs) {
+    document.getElementById('msgApproveMerge').value = msgs.approveMerge.join('\n');
+    document.getElementById('msgScrollFast').value = msgs.scrollFast.join('\n');
+    document.getElementById('msgUnresolvedComments').value = msgs.unresolvedComments.join('\n');
+    document.getElementById('msgUncheckedChecklist').value = msgs.uncheckedChecklist.join('\n');
+    document.getElementById('msgReadDescription').value = msgs.readDescription.join('\n');
+    document.getElementById('msgNiceReview').value = msgs.niceReview.join('\n');
+  }
+
   function renderSettings(s) {
     for (const id of CHECKBOX_IDS) {
       document.getElementById(id).checked = Boolean(s[id]);
@@ -80,10 +103,8 @@
     for (const id of NUMBER_IDS) {
       document.getElementById(id).value = s[id];
     }
-    document.getElementById('msgApproveMerge').value = s.messages.approveMerge.join('\n');
-    document.getElementById('msgScrollFast').value = s.messages.scrollFast.join('\n');
-    document.getElementById('msgReadDescription').value = s.messages.readDescription.join('\n');
-    document.getElementById('msgNiceReview').value = s.messages.niceReview.join('\n');
+    renderPackMeta(s.humorPack);
+    renderMessagesToFields(s.messages);
     renderSnoozedRepos(s.snoozedRepos);
   }
 
@@ -95,9 +116,12 @@
     for (const id of NUMBER_IDS) {
       raw[id] = Number(document.getElementById(id).value);
     }
+    raw.humorPack = document.getElementById('humorPackSelect').value;
     raw.messages = {
       approveMerge: linesFromTextarea('msgApproveMerge'),
       scrollFast: linesFromTextarea('msgScrollFast'),
+      unresolvedComments: linesFromTextarea('msgUnresolvedComments'),
+      uncheckedChecklist: linesFromTextarea('msgUncheckedChecklist'),
       readDescription: linesFromTextarea('msgReadDescription'),
       niceReview: linesFromTextarea('msgNiceReview')
     };
@@ -234,12 +258,56 @@
       setStatus('Settings saved locally.');
     });
 
+    document.getElementById('humorPackSelect').addEventListener('change', (e) => {
+      const packId = e.target.value;
+      renderPackMeta(packId);
+      if (RN.HUMOR_PACKS[packId]) {
+        renderMessagesToFields(RN.getPackMessages(packId));
+        setStatus(`Loaded "${RN.HUMOR_PACKS[packId].name}" pack (click Save to apply).`);
+      }
+    });
+
+    document.getElementById('exportPackBtn').addEventListener('click', () => {
+      const s = readFormIntoSettings();
+      const pack = RN.HUMOR_PACKS[s.humorPack];
+      const payload = {
+        name: pack ? pack.name : 'Custom Review Nudge Pack',
+        version: 1,
+        messages: s.messages
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `review-nudge-pack-${s.humorPack || 'custom'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus('Exported shareable Humor Pack JSON.');
+    });
+
+    const importFileInput = document.getElementById('importPackFile');
+    document.getElementById('importPackBtn').addEventListener('click', () => {
+      importFileInput.value = '';
+      importFileInput.click();
+    });
+    importFileInput.addEventListener('change', async () => {
+      const file = importFileInput.files && importFileInput.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const imported = RN.parseImportedHumorPack(text);
+      if (!imported) {
+        setStatus('Invalid humor pack JSON — expected a "messages" object with message arrays.', true);
+        return;
+      }
+      renderPackMeta('custom');
+      renderMessagesToFields(imported.messages);
+      setStatus(`Imported "${imported.name}" (click Save to apply).`);
+    });
+
     document.getElementById('resetMessagesBtn').addEventListener('click', () => {
-      document.getElementById('msgApproveMerge').value = RN.DEFAULT_MESSAGES.approveMerge.join('\n');
-      document.getElementById('msgScrollFast').value = RN.DEFAULT_MESSAGES.scrollFast.join('\n');
-      document.getElementById('msgReadDescription').value = RN.DEFAULT_MESSAGES.readDescription.join('\n');
-      document.getElementById('msgNiceReview').value = RN.DEFAULT_MESSAGES.niceReview.join('\n');
-      setStatus('Default messages restored (click Save to apply).');
+      const packId = document.getElementById('humorPackSelect').value;
+      renderMessagesToFields(RN.getPackMessages(RN.HUMOR_PACKS[packId] ? packId : 'playful'));
+      setStatus('Pack default messages restored (click Save to apply).');
     });
 
     document.getElementById('resetAllBtn').addEventListener('click', async () => {

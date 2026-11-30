@@ -57,6 +57,8 @@
     totalFiles: 0
   };
   let authorInfo = { viewer: '', author: '', isOwnPr: false };
+  let unresolvedMeta = { totalUnresolved: 0, botUnresolved: 0, humanUnresolved: 0, botNames: [] };
+  let checklistMeta = { totalTasks: 0, checkedTasks: 0, uncheckedTasks: 0, uncheckedLabels: [] };
 
   // Per-file dwell tracking keyed by file path (survives DOM virtualization)
   const visibleFilePaths = new Set();
@@ -116,6 +118,8 @@
         cachedAdditions: Number(existing.cachedAdditions) || 0,
         cachedDeletions: Number(existing.cachedDeletions) || 0,
         cachedTotalFiles: Number(existing.cachedTotalFiles) || 0,
+        cachedUnresolved: existing.cachedUnresolved || null,
+        cachedChecklist: existing.cachedChecklist || null,
         updatedAt: Date.now()
       };
     }
@@ -135,6 +139,8 @@
       cachedAdditions: 0,
       cachedDeletions: 0,
       cachedTotalFiles: 0,
+      cachedUnresolved: null,
+      cachedChecklist: null,
       updatedAt: Date.now()
     };
   }
@@ -238,6 +244,23 @@
         prRecord.cachedDescriptionText = parsed.preview;
         prRecord.cachedDescriptionChars = parsed.charCount;
       }
+    }
+
+    // Detect unresolved comments (including AI bots) & PR/MR template checklists; cache across tabs
+    const detectedUnresolved = RN.detectUnresolvedComments(route.platform, document, RN.isAiBotAuthor);
+    if (detectedUnresolved.totalUnresolved > 0 || route.isOverview) {
+      unresolvedMeta = detectedUnresolved;
+      if (prRecord) prRecord.cachedUnresolved = detectedUnresolved;
+    } else if (prRecord && prRecord.cachedUnresolved) {
+      unresolvedMeta = prRecord.cachedUnresolved;
+    }
+
+    const detectedChecklist = RN.detectChecklistStatus(route.platform, document);
+    if (detectedChecklist.totalTasks > 0 || route.isOverview) {
+      checklistMeta = detectedChecklist;
+      if (prRecord) prRecord.cachedChecklist = detectedChecklist;
+    } else if (prRecord && prRecord.cachedChecklist) {
+      checklistMeta = prRecord.cachedChecklist;
     }
 
     observeDiffFiles(stats.fileEntries);
@@ -400,6 +423,8 @@
       effectiveLines: diffMeta.effectiveLines,
       diffActiveMs: snap.diffActiveMs,
       overviewActiveMs: snap.overviewActiveMs,
+      unresolvedComments: unresolvedMeta,
+      checklist: checklistMeta,
       settings,
       isOwnPr: authorInfo.isOwnPr,
       isSnoozed: isRepoSnoozed(route.repoKey),
@@ -415,7 +440,10 @@
     const actionVerb = classified.action === 'merge' ? 'merge' : 'approve';
     const actionLabel = classified.action === 'merge' ? 'Merge' : 'Approve';
 
-    const template = rotator.next('approveMerge', settings.messages.approveMerge);
+    const category = evaluation.primaryCategory || 'approveMerge';
+    const pool =
+      (settings.messages && settings.messages[category]) || settings.messages.approveMerge;
+    const template = rotator.next(category, pool);
     const rendered = RN.renderTemplate(template, {
       lines: diffMeta.totalLines,
       effectiveLines: diffMeta.effectiveLines,
@@ -424,8 +452,28 @@
       action: actionVerb,
       actionLabel,
       filesViewed: dwelledCount,
-      totalFiles: diffMeta.totalFiles || '?'
+      totalFiles: diffMeta.totalFiles || '?',
+      unresolvedCount: evaluation.unresolvedCount || 0,
+      botUnresolvedCount: evaluation.botUnresolvedCount || 0,
+      uncheckedTasks: evaluation.uncheckedTasks || 0,
+      totalTasks: evaluation.totalTasks || 0
     });
+
+    const callouts = [];
+    if (evaluation.unresolvedCount > 0 && settings.nudgeOnUnresolvedComments) {
+      const botPart =
+        evaluation.botUnresolvedCount > 0
+          ? ` (${evaluation.botUnresolvedCount} from AI bots${unresolvedMeta.botNames.length ? `: ${unresolvedMeta.botNames.slice(0, 2).join(', ')}` : ''})`
+          : '';
+      callouts.push(
+        `💬 ${evaluation.unresolvedCount} unresolved review ${evaluation.unresolvedCount === 1 ? 'comment' : 'comments'}${botPart}`
+      );
+    }
+    if (evaluation.uncheckedTasks > 0 && settings.nudgeOnUncheckedChecklist && evaluation.triggers.includes('unchecked_checklist')) {
+      callouts.push(
+        `☑️ ${evaluation.uncheckedTasks} of ${evaluation.totalTasks} PR checklist items still unchecked`
+      );
+    }
 
     const originalTarget = classified.element;
 
@@ -437,6 +485,7 @@
       requiredSecondsFormatted: RN.formatDuration(evaluation.requiredSeconds),
       filesViewedText:
         diffMeta.totalFiles > 0 ? `${dwelledCount} / ${diffMeta.totalFiles}` : `${dwelledCount}`,
+      callouts,
       onLookAgain: () => {
         // Gentle nudge: if user is on Overview, nothing forced; stays completely non-blocking.
       },
@@ -694,6 +743,11 @@
       deletions: diffMeta.deletions,
       filesViewed: dwelled.length + priorViewedPaths.size,
       totalFiles: diffMeta.totalFiles,
+      humorPack: settings.humorPack,
+      unresolvedCount: unresolvedMeta.totalUnresolved,
+      botUnresolvedCount: unresolvedMeta.botUnresolved,
+      uncheckedTasks: checklistMeta.uncheckedTasks,
+      totalTasks: checklistMeta.totalTasks,
       hooks
     };
   }

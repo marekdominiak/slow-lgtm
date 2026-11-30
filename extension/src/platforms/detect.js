@@ -554,12 +554,133 @@
     return { approve: false, merge: false };
   }
 
+  function detectUnresolvedComments(platform, doc, isAiBotAuthorFn) {
+    const checkBot =
+      typeof isAiBotAuthorFn === 'function'
+        ? isAiBotAuthorFn
+        : (name, badge) => Boolean(badge) || /\[bot\]$|copilot|coderabbit|bugbot|sonarcloud|qodo|codium|sourcery|greptile/i.test(String(name || ''));
+
+    let totalUnresolved = 0;
+    let botUnresolved = 0;
+    const botNames = new Set();
+
+    if (!doc || typeof doc.querySelectorAll !== 'function') {
+      return { totalUnresolved: 0, botUnresolved: 0, humanUnresolved: 0, botNames: [] };
+    }
+
+    if (platform === 'github') {
+      const threads = doc.querySelectorAll(
+        '.js-resolvable-timeline-thread-container, [data-testid="review-thread"], .review-thread-component, [data-rn-unresolved-thread]'
+      );
+      for (const thread of threads) {
+        const resolvedAttr = thread.getAttribute('data-resolved');
+        if (resolvedAttr === 'true') continue;
+        if (thread.matches('.is-resolved') || thread.querySelector('[data-testid="resolved-badge"]')) continue;
+
+        totalUnresolved += 1;
+        const authorEl = thread.querySelector('a.author, [data-testid="comment-author"], .timeline-comment-header strong');
+        const author = normalizeText(
+          (authorEl && authorEl.textContent) || thread.getAttribute('data-rn-thread-author') || ''
+        );
+        const hasBotBadge = Boolean(
+          thread.getAttribute('data-rn-thread-bot') === 'true' ||
+            Array.from(thread.querySelectorAll('.Label, [data-testid="bot-badge"]')).some((el) =>
+              /^bot$/i.test(normalizeText(el.textContent))
+            )
+        );
+        if (checkBot(author, hasBotBadge)) {
+          botUnresolved += 1;
+          if (author) botNames.add(author);
+        }
+      }
+    } else if (platform === 'gitlab') {
+      const threads = doc.querySelectorAll(
+        '.discussion-notes, [data-testid="discussion-content"], [data-rn-unresolved-thread]'
+      );
+      for (const thread of threads) {
+        const resolvedAttr = thread.getAttribute('data-resolved');
+        if (resolvedAttr === 'true') continue;
+        // Skip threads that are already resolved (no active resolve button and no explicit fixture flag)
+        const hasUnresolvedMarker =
+          thread.hasAttribute('data-rn-unresolved-thread') ||
+          Boolean(thread.querySelector('[data-testid="resolve-discussion-button"], .js-resolve-thread'));
+        if (!hasUnresolvedMarker) continue;
+
+        totalUnresolved += 1;
+        const authorEl = thread.querySelector('.note-header-author-name, [data-testid="author-link"], a.author-link');
+        const author = normalizeText(
+          (authorEl && authorEl.textContent) || thread.getAttribute('data-rn-thread-author') || ''
+        );
+        const hasBotBadge = Boolean(
+          thread.getAttribute('data-rn-thread-bot') === 'true' ||
+            Array.from(thread.querySelectorAll('.gl-badge, [data-testid="bot-badge"]')).some((el) =>
+              /^bot$/i.test(normalizeText(el.textContent))
+            )
+        );
+        if (checkBot(author, hasBotBadge)) {
+          botUnresolved += 1;
+          if (author) botNames.add(author);
+        }
+      }
+    }
+
+    return {
+      totalUnresolved,
+      botUnresolved,
+      humanUnresolved: Math.max(0, totalUnresolved - botUnresolved),
+      botNames: Array.from(botNames)
+    };
+  }
+
+  function detectChecklistStatus(platform, doc) {
+    if (!doc || typeof doc.querySelectorAll !== 'function') {
+      return { totalTasks: 0, checkedTasks: 0, uncheckedTasks: 0, uncheckedLabels: [] };
+    }
+
+    const containerSelector =
+      platform === 'gitlab'
+        ? '[data-testid="mr-description"], .detail-page-description .description, [data-rn-checklist]'
+        : '.js-discussion .timeline-comment:first-of-type .comment-body, [data-testid="pr-description"], .pull-description .comment-body, [data-rn-checklist]';
+
+    const container = doc.querySelector(containerSelector);
+    if (!container) {
+      return { totalTasks: 0, checkedTasks: 0, uncheckedTasks: 0, uncheckedLabels: [] };
+    }
+
+    const boxes = container.querySelectorAll(
+      'input[type="checkbox"].task-list-item-checkbox, li.task-list-item input[type="checkbox"], [data-rn-task-checkbox]'
+    );
+    let totalTasks = 0;
+    let checkedTasks = 0;
+    const uncheckedLabels = [];
+
+    for (const box of boxes) {
+      totalTasks += 1;
+      if (box.checked) {
+        checkedTasks += 1;
+      } else {
+        const li = typeof box.closest === 'function' ? box.closest('li, label') : null;
+        const label = normalizeText((li && li.textContent) || box.getAttribute('aria-label') || '');
+        if (label) uncheckedLabels.push(label);
+      }
+    }
+
+    return {
+      totalTasks,
+      checkedTasks,
+      uncheckedTasks: Math.max(0, totalTasks - checkedTasks),
+      uncheckedLabels
+    };
+  }
+
   return {
     parseReviewUrl,
     detectGitHubDiffStats,
     detectGitLabDiffStats,
     detectViewerAndAuthor,
     detectDescriptionText,
+    detectUnresolvedComments,
+    detectChecklistStatus,
     classifyClick,
     classifyKeydownCommit,
     probeHookHealth

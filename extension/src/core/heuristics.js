@@ -182,59 +182,140 @@
     };
   }
 
+  const AI_BOT_PATTERN =
+    /(\[bot\]$|^copilot|coderabbit|bugbot|cursor-?bot|qodo|codium|sourcery|greptile|ellipsis|sonarcloud|sonarqube|deepsource|codeclimate|snyk|sweep|reviewdog|github-actions)/i;
+
+  const CHOICE_LIST_PATTERN =
+    /\b(bug\s*fix|new\s*feature|breaking\s*change|documentation\s*only|refactor|chore|hotfix|non-breaking)\b/i;
+
+  function isAiBotAuthor(authorName, hasBotBadge = false) {
+    if (hasBotBadge) return true;
+    if (typeof authorName !== 'string' || !authorName.trim()) return false;
+    return AI_BOT_PATTERN.test(authorName.trim().replace(/^@/, ''));
+  }
+
+  function evaluateChecklistWarning(checklist) {
+    if (!checklist || typeof checklist !== 'object') {
+      return { shouldWarn: false, totalTasks: 0, checkedTasks: 0, uncheckedTasks: 0 };
+    }
+    const totalTasks = Math.max(0, Number(checklist.totalTasks) || 0);
+    const checkedTasks = Math.max(0, Number(checklist.checkedTasks) || 0);
+    const uncheckedTasks = Math.max(0, totalTasks - checkedTasks);
+    if (totalTasks === 0 || uncheckedTasks === 0) {
+      return { shouldWarn: false, totalTasks, checkedTasks, uncheckedTasks: 0 };
+    }
+
+    // Avoid false positives on mutually-exclusive "Type of change" radio-style templates
+    // when the author already ticked at least one option and the remaining unchecked labels are change-type choices.
+    const uncheckedLabels = Array.isArray(checklist.uncheckedLabels) ? checklist.uncheckedLabels : [];
+    const looksLikeChoiceTemplate =
+      checkedTasks > 0 &&
+      uncheckedLabels.length > 0 &&
+      uncheckedLabels.every((label) => CHOICE_LIST_PATTERN.test(String(label || '')));
+
+    if (looksLikeChoiceTemplate) {
+      return { shouldWarn: false, totalTasks, checkedTasks, uncheckedTasks, skippedAsChoiceList: true };
+    }
+
+    return { shouldWarn: true, totalTasks, checkedTasks, uncheckedTasks };
+  }
+
   function evaluateActionNudge({
     action,
     totalLines = 0,
     effectiveLines = 0,
     diffActiveMs = 0,
     overviewActiveMs = 0,
+    unresolvedComments = null,
+    checklist = null,
     settings,
     isOwnPr = false,
     isSnoozed = false,
     bypassActive = false
   }) {
     if (!settings || !settings.enabled) {
-      return { shouldNudge: false, reason: 'disabled', requiredSeconds: 0, activeSeconds: 0 };
+      return { shouldNudge: false, reason: 'disabled', triggers: [], requiredSeconds: 0, activeSeconds: 0 };
     }
     if (settings.observeOnly) {
-      return { shouldNudge: false, reason: 'observe_only', requiredSeconds: 0, activeSeconds: 0 };
+      return { shouldNudge: false, reason: 'observe_only', triggers: [], requiredSeconds: 0, activeSeconds: 0 };
     }
     if (isSnoozed) {
-      return { shouldNudge: false, reason: 'repo_snoozed', requiredSeconds: 0, activeSeconds: 0 };
+      return { shouldNudge: false, reason: 'repo_snoozed', triggers: [], requiredSeconds: 0, activeSeconds: 0 };
     }
     if (bypassActive) {
-      return { shouldNudge: false, reason: 'bypass_active', requiredSeconds: 0, activeSeconds: 0 };
+      return { shouldNudge: false, reason: 'bypass_active', triggers: [], requiredSeconds: 0, activeSeconds: 0 };
     }
     if (action === 'approve' && !settings.nudgeOnApprove) {
-      return { shouldNudge: false, reason: 'approve_disabled', requiredSeconds: 0, activeSeconds: 0 };
+      return { shouldNudge: false, reason: 'approve_disabled', triggers: [], requiredSeconds: 0, activeSeconds: 0 };
     }
     if (action === 'merge' && !settings.nudgeOnMerge) {
-      return { shouldNudge: false, reason: 'merge_disabled', requiredSeconds: 0, activeSeconds: 0 };
-    }
-    if (action === 'merge' && isOwnPr && settings.skipOwnPrMerge) {
-      return { shouldNudge: false, reason: 'own_pr_merge', requiredSeconds: 0, activeSeconds: 0 };
+      return { shouldNudge: false, reason: 'merge_disabled', triggers: [], requiredSeconds: 0, activeSeconds: 0 };
     }
 
     const requiredSeconds = computeRequiredSeconds(effectiveLines, settings);
     // Give full weight to diff time; if user never visited diff, overview time does not bail them out.
     const diffSec = Math.floor(Math.max(0, diffActiveMs) / 1000);
-    const overviewBonus = diffSec > 0 ? Math.min(15, Math.floor(Math.max(0, overviewActiveMs) / 1000 * 0.25)) : 0;
+    const overviewBonus = diffSec > 0 ? Math.min(15, Math.floor((Math.max(0, overviewActiveMs) / 1000) * 0.25)) : 0;
     const activeSeconds = diffSec + overviewBonus;
 
-    if (requiredSeconds <= 0) {
-      return { shouldNudge: false, reason: 'below_min_lines', requiredSeconds: 0, activeSeconds, totalLines };
+    const triggers = [];
+    const skipTimeForOwnMerge = action === 'merge' && isOwnPr && settings.skipOwnPrMerge;
+    if (!skipTimeForOwnMerge && requiredSeconds > 0 && activeSeconds < requiredSeconds) {
+      triggers.push('below_threshold');
     }
-    if (activeSeconds >= requiredSeconds) {
-      return { shouldNudge: false, reason: 'threshold_met', requiredSeconds, activeSeconds, totalLines };
+
+    const unresolvedCount = Math.max(0, Number(unresolvedComments && unresolvedComments.totalUnresolved) || 0);
+    const botUnresolvedCount = Math.max(0, Number(unresolvedComments && unresolvedComments.botUnresolved) || 0);
+    if (settings.nudgeOnUnresolvedComments && unresolvedCount > 0) {
+      triggers.push('unresolved_comments');
     }
+
+    const checklistEval = evaluateChecklistWarning(checklist);
+    if (settings.nudgeOnUncheckedChecklist && checklistEval.shouldWarn) {
+      triggers.push('unchecked_checklist');
+    }
+
+    if (triggers.length === 0) {
+      const reason = skipTimeForOwnMerge
+        ? 'own_pr_merge'
+        : requiredSeconds <= 0
+          ? 'below_min_lines'
+          : 'threshold_met';
+      return {
+        shouldNudge: false,
+        reason,
+        triggers: [],
+        requiredSeconds,
+        activeSeconds,
+        totalLines,
+        unresolvedCount,
+        botUnresolvedCount,
+        uncheckedTasks: checklistEval.uncheckedTasks,
+        totalTasks: checklistEval.totalTasks
+      };
+    }
+
+    const primaryReason = triggers[0];
+    const primaryCategory =
+      primaryReason === 'below_threshold'
+        ? 'approveMerge'
+        : primaryReason === 'unresolved_comments'
+          ? 'unresolvedComments'
+          : 'uncheckedChecklist';
 
     return {
       shouldNudge: true,
-      reason: 'below_threshold',
+      reason: primaryReason,
+      primaryCategory,
+      triggers,
       requiredSeconds,
       activeSeconds,
-      shortfallSeconds: requiredSeconds - activeSeconds,
-      totalLines
+      shortfallSeconds: Math.max(0, requiredSeconds - activeSeconds),
+      totalLines,
+      unresolvedCount,
+      botUnresolvedCount,
+      uncheckedTasks: checklistEval.uncheckedTasks,
+      totalTasks: checklistEval.totalTasks
     };
   }
 
@@ -282,9 +363,11 @@
 
   return {
     isNoisyFilePath,
+    isAiBotAuthor,
     computeEffectiveLines,
     computeRequiredSeconds,
     extractSubstantiveDescription,
+    evaluateChecklistWarning,
     createActiveTimer,
     evaluateActionNudge,
     isNiceReviewQualified,

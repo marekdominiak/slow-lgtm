@@ -125,3 +125,25 @@ An independent review of the draft assessment was run on **Claude Opus 5.5**.
 2. **Simultaneous userscript build (`vite-plugin-monkey`) in MVP:** Opus recommended emitting both an MV3 extension and a userscript from day one. **Decision: Defer build pipeline, adopt clean core.** We keep all heuristics and platform logic in zero-dependency, framework-free modules so the extension loads unpacked directly with zero build step (ideal for hacking and workshops) while keeping a future userscript wrapper trivial.
 3. **Pure `sqrt(lines)` vs. `secondsPerLine` knob:** Opus argued for pure `sqrt` scaling. **Decision: Hybrid.** Keep `secondsPerLine` as the primary human-readable Options setting, combined with deletion discounting (`0.3×`) and a soft `sqrt` taper above 250 effective lines so both intuition and large-PR sanity hold.
 4. **Inline DOM description box vs. floating Shadow DOM nudge:** Opus suggested injecting a collapsible description peek directly into the top of the diff layout. **Decision: Floating Shadow DOM card.** Injecting into GitHub's evolving React diff layout is fragile; a dismissible floating card in Shadow DOM (with an expandable description peek when available, or a link to Overview) avoids host-DOM layout breakage.
+
+---
+
+## 8. Shareability, Sarcasm & High-Value Extensions
+
+### Feasibility of the Three Follow-Up Features
+1. **Humor Packs (Playful, Dry Sarcasm, Speed-Reader Roast, Software Architect + JSON Import/Export): Feasibility 10/10.**
+   - Zero DOM risk, pure config layer. Opt-in sarcasm solves the tone dilemma: mild default nudges won't annoy newcomers, while teams or workshop participants can switch to **Dry Sarcasm** or **Speed-Reader Roast** in one click and share custom team packs via JSON.
+2. **Unresolved Comments & AI-Bot Threads (Copilot, CodeRabbit, SonarCloud, Qodo, Cursor Bugbot, etc.): Feasibility 8/10.**
+   - Detectable via DOM thread containers (`data-resolved="false"`, unresolved GitLab discussions, `[bot]` suffixes, and `Bot` badges) and cached per PR when visiting Overview so the count survives switching to `/files` or `/diffs`.
+   - **Caveat:** Very long GitHub timelines collapse older threads behind "Load more…", so DOM counts act as a reliable **lower bound** — plenty accurate for a playful warning ("3 unresolved comments, 2 from AI bots — still approving?"). Works even when authors merge their own PR!
+3. **Unchecked PR/MR Template Checklists: Feasibility 9/10.**
+   - Markdown task lists render as real `<input type="checkbox">` nodes in PR/MR descriptions and cache cleanly across tabs.
+   - **False-positive guard:** Templates often include mutually-exclusive *"Type of change"* pickers (`[x] Feature`, `[ ] Bug fix`, `[ ] Breaking change`). We skip warning when at least one box is ticked and all remaining unchecked labels match change-type choice patterns.
+
+### Is It a Fun, Shareable Project?
+**Yes — genuinely strong shareability for teams, conferences, and workshops**, for four reasons:
+- **Timely, universal pain point:** Every engineering team is feeling AI-PR review fatigue right now, so a relatable, self-aware joke spreads organically in Slack/LinkedIn/workshops.
+- **Funny hook + real utility:** People install it for *"You must be a super-fast reader!"*, and keep it because catching 2 forgotten CodeRabbit comments and 3 unchecked migration checkboxes before clicking Merge actually saves them from incidents.
+- **Zero-trust privacy story:** 100% local, zero telemetry, never blocking, never reports to managers.
+- **Practical caveats for public sharing:** Loading unpacked is great for friends and workshops, while broader public sharing benefits from a Chrome Web Store / Firefox AMO listing (low cost, simple zero-network privacy disclosure) and eventually a single-file userscript build for locked-down corporate laptops.
+

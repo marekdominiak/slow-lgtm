@@ -19,41 +19,165 @@
   const MAX_PR_RECORDS = 200;
   const MAX_OVERRIDE_LOGS = 200;
 
-  const DEFAULT_MESSAGES = {
-    approveMerge: [
-      '{lines} lines changed and you spent {seconds}s. Looks good, huh? Really {action}?',
-      'Speedrun world record? {seconds}s for {lines} lines. Sure you want to {action}?',
-      'Your scroll wheel is still smoking ({seconds}s on {lines} lines). Really {action}?',
-      'That AI-sized diff ({lines} lines) barely had time to say hello ({seconds}s). {actionLabel} anyway?',
-      'Bold move: {lines} lines reviewed in {seconds}s. Even a compiler takes longer. Really {action}?',
-      'Plot twist: line 42 might summon a production incident. {seconds}s on {lines} lines — really {action}?',
-      'LGTM stands for "Looks Good To Me", not "Let\'s Gamble This Merge" ({seconds}s / {lines} lines).'
-    ],
-    scrollFast: [
-      'Whoa, Mach 3 scrolling! Are you reading the diff or checking if your mouse wheel still works?',
-      'Slow down, speed reader! Even Neo needed a second to see the Matrix.',
-      'Scrolling past bugs at warp speed — they can\'t hurt you if you don\'t see them, right?',
-      'Easy on the turbo scroll! That diff has feelings (and possibly an off-by-one bug).',
-      'Blink and you\'ll miss the subtle race condition hiding three screens up.'
-    ],
-    readDescription: [
-      'Skipped the plot? There\'s a PR description waiting on the Overview tab.',
-      'Jumping straight into the diff without reading the description — brave, or chaotic neutral?',
-      'Quick tip: the PR description might explain *why* this exists before you judge *how* it\'s written.',
-      'No spoilers, right? Just a gentle nudge that the PR description has context over on Overview.'
-    ],
-    niceReview: [
-      'Nice review! Genuine human attention detected ({seconds}s across {filesViewed} files).',
-      'Certified non-rubber-stamp review ({seconds}s). Your future self says thanks!',
-      'Thorough review unlocked ({seconds}s, {filesViewed} files checked). Carry on, legend.'
-    ]
+  const HUMOR_PACKS = {
+    playful: {
+      id: 'playful',
+      name: 'Playful (Default)',
+      tagline: 'Lighthearted nudges with gentle wit.',
+      messages: {
+        approveMerge: [
+          '{lines} lines changed and you spent {seconds}s. Looks good, huh? Really {action}?',
+          'Speedrun world record? {seconds}s for {lines} lines. Sure you want to {action}?',
+          'Your scroll wheel is still smoking ({seconds}s on {lines} lines). Really {action}?',
+          'That AI-sized diff ({lines} lines) barely had time to say hello ({seconds}s). {actionLabel} anyway?',
+          'LGTM stands for "Looks Good To Me", not "Let\'s Gamble This Merge" ({seconds}s / {lines} lines).'
+        ],
+        scrollFast: [
+          'Whoa, Mach 3 scrolling! Are you reading the diff or checking if your mouse wheel still works?',
+          'Slow down, speed reader! Even Neo needed a second to see the Matrix.',
+          'Easy on the turbo scroll! That diff has feelings (and possibly an off-by-one bug).',
+          'Blink and you\'ll miss the subtle race condition hiding three screens up.'
+        ],
+        readDescription: [
+          'Skipped the plot? There\'s a PR description waiting on the Overview tab.',
+          'Jumping straight into the diff without reading the description — brave, or chaotic neutral?',
+          'Quick tip: the PR description might explain *why* this exists before you judge *how* it\'s written.'
+        ],
+        niceReview: [
+          'Nice review! Genuine human attention detected ({seconds}s across {filesViewed} files).',
+          'Certified non-rubber-stamp review ({seconds}s). Your future self says thanks!',
+          'Thorough review unlocked ({seconds}s, {filesViewed} files checked). Carry on, legend.'
+        ],
+        unresolvedComments: [
+          '{unresolvedCount} unresolved comments ({botUnresolvedCount} from AI bots) are still sitting there. Feeling lucky?',
+          'Heads up: {unresolvedCount} open review threads haven\'t been resolved yet. Really {action}?',
+          'An AI reviewer left {botUnresolvedCount} unresolved comments — bold move ignoring the machines!'
+        ],
+        uncheckedChecklist: [
+          '{uncheckedTasks} of {totalTasks} PR checklist items are still unchecked. Decorative checkboxes, or worth a glance?',
+          'Plot twist: nobody checked off the PR template checklist ({uncheckedTasks} unchecked). Still {action}?'
+        ]
+      }
+    },
+    sarcastic: {
+      id: 'sarcastic',
+      name: 'Dry Sarcasm',
+      tagline: 'Deadpan roasting for rubber-stamp connoisseurs.',
+      messages: {
+        approveMerge: [
+          'Oh wow, {seconds}s for {lines} lines? Truly a once-in-a-generation mind. Really {action}?',
+          'Incredible. You audited {lines} lines in {seconds}s by sheer telepathy. Go ahead and {action}?',
+          'Sure, ship {lines} lines after {seconds}s. What\'s the worst that could happen on a Friday?',
+          'No need to read those {lines} lines — production is basically a staging environment anyway ({seconds}s).',
+          'Ah yes, the classic "{seconds}-second vibes check" on a {lines}-line AI PR. Really {action}?',
+          'Even the LLM spent longer hallucinating these {lines} lines than you spent reading them ({seconds}s).'
+        ],
+        scrollFast: [
+          'You must be a super-fast reader. Like, Guinness Book of World Records fast.',
+          'Impressive technique: if you scroll fast enough, the bugs blur into clean code.',
+          'Ah, the "absorb architecture via peripheral vision at 60fps" method. Classic.',
+          'Scanning code at warp speed — compilers hate this one weird trick.'
+        ],
+        readDescription: [
+          'Who needs context? Reading the PR description is purely for mortals.',
+          'Skipping the description entirely. Bold of you to assume the code explains *why* it exists.',
+          'The author wrote a whole description on Overview, and you chose vibes instead.'
+        ],
+        niceReview: [
+          'Wait — you actually read the diff ({seconds}s, {filesViewed} files)? I\'m honestly speechless.',
+          'Look at you, doing real engineering ({seconds}s). I have nothing sarcastic left to say.',
+          'Actual human review detected ({seconds}s). Rare sighting in the wild.'
+        ],
+        unresolvedComments: [
+          '{unresolvedCount} unresolved comments ({botUnresolvedCount} from bots), and we\'re just pretending they don\'t exist? Bold.',
+          'The AI bot left {botUnresolvedCount} comments and you resolved zero. Peak human-AI collaboration.',
+          '{unresolvedCount} open threads still waiting for a reply. Sure, let\'s {action} and pray.'
+        ],
+        uncheckedChecklist: [
+          'Zero checkboxes ticked? Love a PR template treated as pure modern art ({uncheckedTasks} unchecked).',
+          '{uncheckedTasks} unchecked checklist items. I\'m sure "tested locally" was implied spiritually.'
+        ]
+      }
+    },
+    speedReader: {
+      id: 'speedReader',
+      name: 'Speed-Reader Roast',
+      tagline: 'Pure awe at your supernatural reading velocity.',
+      messages: {
+        approveMerge: [
+          'You must be a super-fast reader — {lines} lines absorbed in {seconds}s! Really {action}?',
+          'At {lines} lines per {seconds}s, you could read War and Peace before your coffee cools. {actionLabel}?',
+          'Photographic memory activated: {lines} lines processed in {seconds}s flat. Sure about {action}?',
+          'Blink-and-approve world championship: {seconds}s for {lines} lines. Lock in your {action}?'
+        ],
+        scrollFast: [
+          'You must be a super-fast reader! My eyeballs are dizzy just watching your scrollbar.',
+          'Whoa — 1,000 lines per second! Did you install a neural link or just oil the scroll wheel?',
+          'Speed-reading champion detected. Mind slowing down to mortal velocity for a sec?'
+        ],
+        readDescription: [
+          'Too fast for the PR description? Even speed-readers check the cover before the plot.',
+          'Zoomed straight past Overview! There\'s a real description waiting back there.'
+        ],
+        niceReview: [
+          'Took your time ({seconds}s across {filesViewed} files) — proof that slowing down works!',
+          'Mortal-speed thorough review ({seconds}s). Quality over velocity unlocked.'
+        ],
+        unresolvedComments: [
+          'Read so fast you flew right past {unresolvedCount} unresolved comments ({botUnresolvedCount} from bots)!',
+          'Speedrun alert: {unresolvedCount} open review comments still unresolved.'
+        ],
+        uncheckedChecklist: [
+          'Too fast for checkboxes too? {uncheckedTasks} of {totalTasks} PR checklist items are still open.',
+          'Wait — {uncheckedTasks} checklist boxes got left behind in your slipstream!'
+        ]
+      }
+    },
+    architect: {
+      id: 'architect',
+      name: 'Software Architect',
+      tagline: 'Marek-style trade-offs, coupling, and production war stories.',
+      messages: {
+        approveMerge: [
+          '{lines} lines in {seconds}s — did you check the failure modes, or just the indentation? Really {action}?',
+          'In {seconds}s you approved {lines} lines of coupling we\'ll maintain for 5 years. Really {action}?',
+          'Looks clean at 30,000 feet ({seconds}s / {lines} lines), but what happens when the downstream times out?',
+          'It depends — mostly on whether anyone actually read these {lines} lines ({seconds}s). {actionLabel}?'
+        ],
+        scrollFast: [
+          'Careful — hidden temporal coupling loves to hide right where you just scrolled past.',
+          'Scrolling fast skips the edge cases, and production *always* finds the edge cases.'
+        ],
+        readDescription: [
+          'Always read the "why" before the "how" — there\'s context waiting in the PR description.',
+          'Architecture starts with intent. Peek at the PR description on Overview first!'
+        ],
+        niceReview: [
+          'Thoughtful review ({seconds}s, {filesViewed} files). That\'s how technical debt stays out of main.',
+          'Solid engineering discipline ({seconds}s). Your on-call rotation appreciates this.'
+        ],
+        unresolvedComments: [
+          '{unresolvedCount} unresolved comments ({botUnresolvedCount} from bots) — open questions tend to become 3am pages.',
+          'Before you {action}: {unresolvedCount} review threads are still unresolved.'
+        ],
+        uncheckedChecklist: [
+          '{uncheckedTasks} of {totalTasks} verification checklist items aren\'t checked yet. Worth a quick sanity check?',
+          'Template checklist still has {uncheckedTasks} unchecked items — migrations, tests, and rollback all good?'
+        ]
+      }
+    }
   };
+
+  const DEFAULT_MESSAGES = HUMOR_PACKS.playful.messages;
 
   const DEFAULT_SETTINGS = {
     enabled: true,
     observeOnly: false,
+    humorPack: 'playful',
     nudgeOnApprove: true,
     nudgeOnMerge: true,
+    nudgeOnUnresolvedComments: true,
+    nudgeOnUncheckedChecklist: true,
     scrollNudgeEnabled: true,
     descriptionNudgeEnabled: true,
     niceReviewBadgeEnabled: true,
@@ -73,13 +197,24 @@
     descriptionDwellSec: 4,
     fileDwellSec: 3,
     snoozedRepos: [],
-    messages: {
-      approveMerge: DEFAULT_MESSAGES.approveMerge.slice(),
-      scrollFast: DEFAULT_MESSAGES.scrollFast.slice(),
-      readDescription: DEFAULT_MESSAGES.readDescription.slice(),
-      niceReview: DEFAULT_MESSAGES.niceReview.slice()
-    }
+    messages: cloneMessages(DEFAULT_MESSAGES)
   };
+
+  function cloneMessages(msgs) {
+    return {
+      approveMerge: msgs.approveMerge.slice(),
+      scrollFast: msgs.scrollFast.slice(),
+      readDescription: msgs.readDescription.slice(),
+      niceReview: msgs.niceReview.slice(),
+      unresolvedComments: msgs.unresolvedComments.slice(),
+      uncheckedChecklist: msgs.uncheckedChecklist.slice()
+    };
+  }
+
+  function getPackMessages(packId) {
+    const pack = HUMOR_PACKS[packId] || HUMOR_PACKS.playful;
+    return cloneMessages(pack.messages);
+  }
 
   function clampNumber(value, min, max, fallback) {
     const n = Number(value);
@@ -97,6 +232,11 @@
 
   function normalizeSettings(raw) {
     const src = raw && typeof raw === 'object' ? raw : {};
+    const packId =
+      typeof src.humorPack === 'string' && (HUMOR_PACKS[src.humorPack] || src.humorPack === 'custom')
+        ? src.humorPack
+        : DEFAULT_SETTINGS.humorPack;
+    const baseMsgs = HUMOR_PACKS[packId] ? HUMOR_PACKS[packId].messages : DEFAULT_MESSAGES;
     const rawMsgs = src.messages && typeof src.messages === 'object' ? src.messages : {};
     const minSeconds = clampNumber(src.minSeconds, 3, 600, DEFAULT_SETTINGS.minSeconds);
     const maxSeconds = Math.max(
@@ -117,12 +257,21 @@
     return {
       enabled: src.enabled !== undefined ? Boolean(src.enabled) : DEFAULT_SETTINGS.enabled,
       observeOnly: Boolean(src.observeOnly),
+      humorPack: packId,
       nudgeOnApprove:
         src.nudgeOnApprove !== undefined
           ? Boolean(src.nudgeOnApprove)
           : DEFAULT_SETTINGS.nudgeOnApprove,
       nudgeOnMerge:
         src.nudgeOnMerge !== undefined ? Boolean(src.nudgeOnMerge) : DEFAULT_SETTINGS.nudgeOnMerge,
+      nudgeOnUnresolvedComments:
+        src.nudgeOnUnresolvedComments !== undefined
+          ? Boolean(src.nudgeOnUnresolvedComments)
+          : DEFAULT_SETTINGS.nudgeOnUnresolvedComments,
+      nudgeOnUncheckedChecklist:
+        src.nudgeOnUncheckedChecklist !== undefined
+          ? Boolean(src.nudgeOnUncheckedChecklist)
+          : DEFAULT_SETTINGS.nudgeOnUncheckedChecklist,
       scrollNudgeEnabled:
         src.scrollNudgeEnabled !== undefined
           ? Boolean(src.scrollNudgeEnabled)
@@ -188,14 +337,50 @@
       fileDwellSec: clampNumber(src.fileDwellSec, 1, 60, DEFAULT_SETTINGS.fileDwellSec),
       snoozedRepos,
       messages: {
-        approveMerge: sanitizeStringArray(rawMsgs.approveMerge, DEFAULT_MESSAGES.approveMerge),
-        scrollFast: sanitizeStringArray(rawMsgs.scrollFast, DEFAULT_MESSAGES.scrollFast),
-        readDescription: sanitizeStringArray(
-          rawMsgs.readDescription,
-          DEFAULT_MESSAGES.readDescription
+        approveMerge: sanitizeStringArray(rawMsgs.approveMerge, baseMsgs.approveMerge),
+        scrollFast: sanitizeStringArray(rawMsgs.scrollFast, baseMsgs.scrollFast),
+        readDescription: sanitizeStringArray(rawMsgs.readDescription, baseMsgs.readDescription),
+        niceReview: sanitizeStringArray(rawMsgs.niceReview, baseMsgs.niceReview),
+        unresolvedComments: sanitizeStringArray(
+          rawMsgs.unresolvedComments,
+          baseMsgs.unresolvedComments
         ),
-        niceReview: sanitizeStringArray(rawMsgs.niceReview, DEFAULT_MESSAGES.niceReview)
+        uncheckedChecklist: sanitizeStringArray(
+          rawMsgs.uncheckedChecklist,
+          baseMsgs.uncheckedChecklist
+        )
       }
+    };
+  }
+
+  function parseImportedHumorPack(jsonText) {
+    let parsed;
+    try {
+      parsed = typeof jsonText === 'string' ? JSON.parse(jsonText) : jsonText;
+    } catch {
+      return null;
+    }
+    if (!parsed || typeof parsed !== 'object') return null;
+    const msgs = parsed.messages && typeof parsed.messages === 'object' ? parsed.messages : parsed;
+    const keys = [
+      'approveMerge',
+      'scrollFast',
+      'readDescription',
+      'niceReview',
+      'unresolvedComments',
+      'uncheckedChecklist'
+    ];
+    const hasAtLeastOne = keys.some((k) => Array.isArray(msgs[k]) && msgs[k].length > 0);
+    if (!hasAtLeastOne) return null;
+
+    const base = DEFAULT_MESSAGES;
+    const normalized = {};
+    for (const k of keys) {
+      normalized[k] = sanitizeStringArray(msgs[k], base[k]);
+    }
+    return {
+      name: typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim() : 'Custom Pack',
+      messages: normalized
     };
   }
 
@@ -233,8 +418,11 @@
     STORAGE_KEYS,
     MAX_PR_RECORDS,
     MAX_OVERRIDE_LOGS,
+    HUMOR_PACKS,
     DEFAULT_MESSAGES,
     DEFAULT_SETTINGS,
+    getPackMessages,
+    parseImportedHumorPack,
     normalizeSettings,
     prunePrStatsMap,
     pruneOverrideLog,

@@ -59,6 +59,22 @@
 
           <label class="toggle-row">
             <span>
+              <strong>Nudge on unresolved comments &amp; AI bots</strong>
+              <small>Warn before Approve/Merge if open review threads or AI bot comments remain unresolved</small>
+            </span>
+            <input type="checkbox" id="nudgeOnUnresolvedComments">
+          </label>
+
+          <label class="toggle-row">
+            <span>
+              <strong>Nudge on unchecked PR checklists</strong>
+              <small>Flag unchecked template checkboxes (skips mutually-exclusive "Type of change" pickers)</small>
+            </span>
+            <input type="checkbox" id="nudgeOnUncheckedChecklist">
+          </label>
+
+          <label class="toggle-row">
+            <span>
               <strong>Skip merge nudge on your own PRs</strong>
               <small>Don't nag you for "reviewing too fast" when merging code you authored</small>
             </span>
@@ -149,14 +165,35 @@
 
       <section class="card card-wide">
         <div class="card-head">
-          <h2>Rotating Messages</h2>
-          <button type="button" id="resetMessagesBtn" class="btn btn-ghost">Reset messages</button>
+          <h2>Humor Packs &amp; Rotating Messages</h2>
+          <div class="btn-group">
+            <button type="button" id="importPackBtn" class="btn btn-ghost">Import Pack JSON</button>
+            <button type="button" id="exportPackBtn" class="btn btn-ghost">Export Pack JSON</button>
+            <button type="button" id="resetMessagesBtn" class="btn btn-ghost">Reset pack defaults</button>
+          </div>
         </div>
+        <input type="file" id="importPackFile" accept="application/json,.json" hidden>
+
+        <div class="pack-bar">
+          <label class="field pack-select-field">
+            <span>Active humor pack</span>
+            <select id="humorPackSelect">
+              <option value="playful">Playful (Default) — Lighthearted nudges with gentle wit</option>
+              <option value="sarcastic">Dry Sarcasm — Deadpan roasting for rubber-stamp connoisseurs</option>
+              <option value="speedReader">Speed-Reader Roast — Supernatural reading velocity jokes</option>
+              <option value="architect">Software Architect — Trade-offs, coupling, and 3am war stories</option>
+              <option value="custom">Custom — Your own edited or imported pack</option>
+            </select>
+          </label>
+          <p id="packTagline" class="pack-tagline"></p>
+        </div>
+
         <p class="hint">
           One message per line. Supported placeholders:
           <code>{lines}</code>, <code>{effectiveLines}</code>, <code>{seconds}</code>,
           <code>{requiredSeconds}</code>, <code>{action}</code>, <code>{actionLabel}</code>,
-          <code>{filesViewed}</code>, <code>{totalFiles}</code>.
+          <code>{filesViewed}</code>, <code>{totalFiles}</code>, <code>{unresolvedCount}</code>,
+          <code>{botUnresolvedCount}</code>, <code>{uncheckedTasks}</code>, <code>{totalTasks}</code>.
         </p>
 
         <div class="message-grid">
@@ -168,6 +205,16 @@
           <label class="field">
             <span>Fast-scroll toast</span>
             <textarea id="msgScrollFast" rows="5"></textarea>
+          </label>
+
+          <label class="field">
+            <span>Unresolved comments &amp; AI bot threads</span>
+            <textarea id="msgUnresolvedComments" rows="4"></textarea>
+          </label>
+
+          <label class="field">
+            <span>Unchecked PR / MR checklists</span>
+            <textarea id="msgUncheckedChecklist" rows="4"></textarea>
           </label>
 
           <label class="field">

@@ -213,8 +213,14 @@
   </div>
 
   <div class="demo-banner" data-rn-description-hint="Replaces the legacy cron-based invoice retry worker with an idempotent outbox queue backed by Postgres SKIP LOCKED. Prevents duplicate Stripe charges during webhook timeouts and adds exponential backoff with dead-letter alerts.">
-    <span><strong>Review Nudge Local Demo Fixture (GitHub PR)</strong> — try clicking Approve or Confirm merge right away, or scroll fast!</span>
+    <span><strong>Review Nudge Local Demo Fixture (GitHub PR)</strong> — try clicking Approve or Confirm merge right away!</span>
     <div class="demo-controls">
+      <select id="demoPackSelect" class="demo-btn" aria-label="Humor pack">
+        <option value="playful">Pack: Playful</option>
+        <option value="sarcastic">Pack: Dry Sarcasm</option>
+        <option value="speedReader">Pack: Speed-Reader Roast</option>
+        <option value="architect">Pack: Software Architect</option>
+      </select>
       <button type="button" class="demo-btn" id="btnDemoScroll">Trigger Scroll Nudge</button>
       <button type="button" class="demo-btn" id="btnDemoNice">Trigger Nice Review</button>
     </div>
@@ -265,6 +271,30 @@
     </div>
 
     <div id="actionResult" class="action-toast" hidden></div>
+
+    <div class="file" style="padding: 12px 14px; font-size: 13px;" data-rn-checklist>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+        <strong>PR Checklist &amp; Open Review Threads (demo metadata)</strong>
+        <span style="color: var(--muted); font-size: 12px;">2 unresolved AI-bot threads · 1 human thread · 3 unchecked tasks</span>
+      </div>
+      <ul style="list-style:none; padding:0; margin:0 0 10px; display:flex; gap:14px; flex-wrap:wrap;">
+        <li class="task-list-item"><label><input type="checkbox" class="task-list-item-checkbox" checked> Unit tests added</label></li>
+        <li class="task-list-item"><label><input type="checkbox" class="task-list-item-checkbox"> Migration tested on staging</label></li>
+        <li class="task-list-item"><label><input type="checkbox" class="task-list-item-checkbox"> Rollback plan verified</label></li>
+        <li class="task-list-item"><label><input type="checkbox" class="task-list-item-checkbox"> Metrics &amp; alerts updated</label></li>
+      </ul>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px;">
+        <div class="js-resolvable-timeline-thread-container" data-resolved="false" data-rn-unresolved-thread style="padding:4px 8px; border:1px solid var(--border); border-radius:6px;">
+          <a class="author" href="#">copilot-pull-request-reviewer</a> <span class="Label">bot</span>: Potential race condition if lock expires mid-retry.
+        </div>
+        <div class="js-resolvable-timeline-thread-container" data-resolved="false" data-rn-unresolved-thread style="padding:4px 8px; border:1px solid var(--border); border-radius:6px;">
+          <a class="author" href="#">coderabbitai</a> <span class="Label">bot</span>: Missing idempotency key index on <code>outbox_jobs</code>.
+        </div>
+        <div class="js-resolvable-timeline-thread-container" data-resolved="false" data-rn-unresolved-thread style="padding:4px 8px; border:1px solid var(--border); border-radius:6px;">
+          <a class="author" href="#">kasia-backend</a>: Should dead-letter jobs emit a PagerDuty warning?
+        </div>
+      </div>
+    </div>
 
     <div class="file" data-tagsearch-path="src/billing/retryQueue.ts" data-details-container-group="file">
       <div class="file-header">
@@ -364,6 +394,26 @@
     });
     document.getElementById('btnDemoNice').addEventListener('click', () => {
       window.__REVIEW_NUDGE_DEBUG__ && window.__REVIEW_NUDGE_DEBUG__.triggerNiceReviewDemo();
+    });
+    const packSelect = document.getElementById('demoPackSelect');
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const stored = JSON.parse(localStorage.getItem('rn_settings_v1') || '{}');
+        if (stored && stored.humorPack) packSelect.value = stored.humorPack;
+      } catch {}
+    });
+    packSelect.addEventListener('change', (e) => {
+      const packId = e.target.value;
+      const RN = window.ReviewNudge;
+      if (!RN) return;
+      const existing = JSON.parse(localStorage.getItem(RN.STORAGE_KEYS.SETTINGS) || '{}');
+      const next = RN.normalizeSettings({
+        ...existing,
+        humorPack: packId,
+        messages: RN.getPackMessages(packId)
+      });
+      localStorage.setItem(RN.STORAGE_KEYS.SETTINGS, JSON.stringify(next));
+      location.reload();
     });
   </script>
 

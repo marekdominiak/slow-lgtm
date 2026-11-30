@@ -17,6 +17,9 @@ A playful, **100% local** Manifest V3 browser extension (Chrome & Firefox) that 
   - Applies a soft diminishing-returns curve above 250 effective lines so large refactors stay realistic.
 - **Fast-scroll nudge (rate-limited):** Measures scroll speed in **screens/sec (`vh/s`)** so it's DPI/zoom-independent, ignores programmatic file-tree/keyboard jumps, and enforces a configurable cooldown (default 90s) and per-PR cap.
 - **Read-the-description nudge:** Reminds you once per PR if you jump straight into `/files`, `/changes`, or `/diffs` without spending a few seconds on a substantive description (stripping HTML comments and empty PR-template boilerplate).
+- **Humor packs (with JSON import/export):** Switch between **Playful (Default)**, **Dry Sarcasm**, **Speed-Reader Roast**, and **Software Architect** packs in Options — or export/import a custom JSON pack to share inside jokes with your team or workshop group.
+- **Unresolved comments & AI-bot detection:** Detects open review threads (including Copilot, CodeRabbit, SonarCloud, Qodo, Cursor Bugbot, and other `[bot]` reviewers) and gently calls them out before Approve or Merge — even when merging your own PR.
+- **Unchecked PR/MR checklist detection:** Spots unchecked Markdown template tasks (`- [ ]`) in PR/MR descriptions while smartly ignoring mutually-exclusive *"Type of change"* radio-style checklists.
 - **"Nice review" badge:** Recognizes genuine human attention (threshold time + per-file dwell keyed by file path, or review comments) with a subtle emerald badge and leaves you alone.
 - **Options page & Popup:** Tune every threshold, edit rotating message lists, add self-hosted GitLab / GitHub Enterprise origins with **exact-origin** permissions, toggle Observe-only mode or per-repo snooze, inspect hook health, and export or wipe your local log.
 

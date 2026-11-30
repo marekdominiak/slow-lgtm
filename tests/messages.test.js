@@ -57,3 +57,28 @@ test('prunePrStatsMap keeps newest entries up to limit', () => {
   const pruned = C.prunePrStatsMap(map, 2);
   assert.deepEqual(Object.keys(pruned).sort(), ['fresh', 'mid']);
 });
+
+test('HUMOR_PACKS include playful, sarcastic, speedReader, and architect packs and parseImportedHumorPack validates JSON', () => {
+  for (const id of ['playful', 'sarcastic', 'speedReader', 'architect']) {
+    const msgs = C.getPackMessages(id);
+    assert.ok(msgs.approveMerge.length >= 3);
+    assert.ok(msgs.scrollFast.length >= 2);
+    assert.ok(msgs.unresolvedComments.length >= 2);
+    assert.ok(msgs.uncheckedChecklist.length >= 2);
+  }
+
+  const valid = C.parseImportedHumorPack(
+    JSON.stringify({
+      name: 'Backend Team Pack',
+      messages: {
+        approveMerge: ['Zero tests and {seconds}s? Bold.']
+      }
+    })
+  );
+  assert.equal(valid.name, 'Backend Team Pack');
+  assert.deepEqual(valid.messages.approveMerge, ['Zero tests and {seconds}s? Bold.']);
+  assert.ok(valid.messages.scrollFast.length > 0); // falls back cleanly for omitted categories
+
+  assert.equal(C.parseImportedHumorPack('not json'), null);
+  assert.equal(C.parseImportedHumorPack(JSON.stringify({ messages: {} })), null);
+});

@@ -216,6 +216,7 @@ code {
 
 input[type="number"],
 input[type="url"],
+select,
 textarea {
   width: 100%;
   padding: 8px 10px;
@@ -225,6 +226,25 @@ textarea {
   color: var(--text);
   font: inherit;
   font-size: 13.5px;
+}
+
+.pack-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 12px 0 14px;
+}
+
+.pack-select-field {
+  flex: 1 1 320px;
+}
+
+.pack-tagline {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+  flex: 1 1 240px;
 }
 
 textarea {

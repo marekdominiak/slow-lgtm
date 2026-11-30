@@ -193,3 +193,63 @@ test('isNiceReviewQualified requires threshold time and file coverage or comment
     true
   );
 });
+
+test('isAiBotAuthor detects AI review bots and bot badges without flagging humans', () => {
+  assert.equal(H.isAiBotAuthor('copilot-pull-request-reviewer'), true);
+  assert.equal(H.isAiBotAuthor('coderabbitai'), true);
+  assert.equal(H.isAiBotAuthor('sonarcloud[bot]'), true);
+  assert.equal(H.isAiBotAuthor('cursor-bugbot'), true);
+  assert.equal(H.isAiBotAuthor('custom-reviewer', true), true);
+  assert.equal(H.isAiBotAuthor('marek'), false);
+  assert.equal(H.isAiBotAuthor('kasia-backend'), false);
+});
+
+test('evaluateChecklistWarning flags unchecked checklists but skips Type-of-change pickers', () => {
+  const realChecklist = H.evaluateChecklistWarning({
+    totalTasks: 4,
+    checkedTasks: 1,
+    uncheckedLabels: ['Migration tested on staging', 'Rollback plan verified', 'Alerts updated']
+  });
+  assert.equal(realChecklist.shouldWarn, true);
+  assert.equal(realChecklist.uncheckedTasks, 3);
+
+  const choiceList = H.evaluateChecklistWarning({
+    totalTasks: 3,
+    checkedTasks: 1,
+    uncheckedLabels: ['Bug fix (non-breaking change)', 'Breaking change']
+  });
+  assert.equal(choiceList.shouldWarn, false);
+  assert.equal(choiceList.skippedAsChoiceList, true);
+});
+
+test('evaluateActionNudge flags unresolved AI-bot comments and unchecked checklists even on own PR merge', () => {
+  const resBot = H.evaluateActionNudge({
+    action: 'merge',
+    totalLines: 200,
+    effectiveLines: 180,
+    diffActiveMs: 200000,
+    unresolvedComments: { totalUnresolved: 3, botUnresolved: 2 },
+    checklist: { totalTasks: 3, checkedTasks: 3, uncheckedLabels: [] },
+    settings: DEFAULT_SETTINGS,
+    isOwnPr: true
+  });
+  assert.equal(resBot.shouldNudge, true);
+  assert.equal(resBot.reason, 'unresolved_comments');
+  assert.equal(resBot.primaryCategory, 'unresolvedComments');
+  assert.equal(resBot.botUnresolvedCount, 2);
+
+  const resChecklist = H.evaluateActionNudge({
+    action: 'approve',
+    totalLines: 200,
+    effectiveLines: 180,
+    diffActiveMs: 200000,
+    unresolvedComments: { totalUnresolved: 0, botUnresolved: 0 },
+    checklist: { totalTasks: 4, checkedTasks: 0, uncheckedLabels: ['Ran tests', 'Updated docs', 'Checked logs', 'Tested staging'] },
+    settings: DEFAULT_SETTINGS,
+    isOwnPr: false
+  });
+  assert.equal(resChecklist.shouldNudge, true);
+  assert.equal(resChecklist.reason, 'unchecked_checklist');
+  assert.equal(resChecklist.primaryCategory, 'uncheckedChecklist');
+  assert.equal(resChecklist.uncheckedTasks, 4);
+});

@@ -124,7 +124,35 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
+    }
+
+    .rn-callouts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .rn-callout {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: #b45309;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .rn-callout {
+        color: #fcd34d;
+        background: rgba(245, 158, 11, 0.14);
+        border-color: rgba(251, 191, 36, 0.28);
+      }
     }
 
     .rn-metric {
@@ -400,6 +428,7 @@
       activeSecondsFormatted,
       requiredSecondsFormatted,
       filesViewedText,
+      callouts = [],
       onLookAgain,
       onProceed
     }) {
@@ -487,6 +516,19 @@
 
       body.appendChild(msgEl);
       body.appendChild(metrics);
+
+      if (Array.isArray(callouts) && callouts.length > 0) {
+        const calloutBox = documentRef.createElement('div');
+        calloutBox.className = 'rn-callouts';
+        for (const text of callouts) {
+          const item = documentRef.createElement('div');
+          item.className = 'rn-callout';
+          item.textContent = text;
+          calloutBox.appendChild(item);
+        }
+        body.appendChild(calloutBox);
+      }
+
       body.appendChild(actions);
       body.appendChild(footnote);
 

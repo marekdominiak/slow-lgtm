@@ -33,9 +33,14 @@
     repoLine.className = 'repo-line';
     repoLine.textContent = `${status.repo} #${status.prId}`;
 
+    const packName =
+      (RN.HUMOR_PACKS && RN.HUMOR_PACKS[status.humorPack] && RN.HUMOR_PACKS[status.humorPack].name) ||
+      status.humorPack ||
+      'Playful';
+
     const subLine = document.createElement('div');
     subLine.className = 'sub-line';
-    subLine.textContent = `${platformLabel} · ${status.isDiffView ? 'Diff view' : 'Overview'}${status.isOwnPr ? ' · Your own PR' : ''}${status.observeOnly ? ' · Observe-only' : ''}`;
+    subLine.textContent = `${platformLabel} · ${status.isDiffView ? 'Diff view' : 'Overview'} · ${packName}${status.isOwnPr ? ' · Own PR' : ''}${status.observeOnly ? ' · Observe-only' : ''}`;
 
     const track = document.createElement('div');
     track.className = 'progress-track';
@@ -46,11 +51,19 @@
 
     const grid = document.createElement('div');
     grid.className = 'stat-grid';
+    const openCommentsText =
+      status.unresolvedCount > 0
+        ? `${status.unresolvedCount} open${status.botUnresolvedCount ? ` (${status.botUnresolvedCount} bot)` : ''}`
+        : '0 open';
+    const checklistText =
+      status.totalTasks > 0
+        ? `${status.totalTasks - status.uncheckedTasks} / ${status.totalTasks} done`
+        : 'None';
     const stats = [
       { label: 'Active diff time', val: `${RN.formatDuration(status.diffActiveSec)} / ${RN.formatDuration(req)}` },
       { label: 'Diff size', val: `${status.totalLines} lines (+${status.additions} −${status.deletions})` },
-      { label: 'Files checked', val: `${status.filesViewed} / ${status.totalFiles || '?'}` },
-      { label: 'Overview dwell', val: RN.formatDuration(status.overviewActiveSec) }
+      { label: 'Unresolved threads', val: openCommentsText },
+      { label: 'PR checklist', val: checklistText }
     ];
     for (const s of stats) {
       const el = document.createElement('div');
