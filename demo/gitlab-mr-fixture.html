@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"
+  data-rn-platform="gitlab"
+  data-rn-repo="acme/platform/payments"
+  data-rn-pr-id="192"
+  data-rn-view="diff"
+  data-rn-viewer="marek"
+  data-rn-author="ci-bot-refactor"
+  data-rn-overview-url="#mr-overview">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="current-user-username" content="marek">
+  <title>Migrate webhook verifier to Ed25519 (!192) · Merge requests · acme/platform/payments · GitLab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #dcdee3;
+      --text: #1f1e24;
+      --muted: #626168;
+      --blue: #1f75cb;
+      --green: #108548;
+      --red: #dd2b0e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+    }
+    .topbar {
+      background: #292961;
+      color: #fff;
+      padding: 12px 24px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 20px 24px 120px; }
+    .detail-page-header h1 { margin: 0 0 6px; font-size: 24px; }
+    .meta { color: var(--muted); margin-bottom: 16px; }
+    .mr-widget-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-approve { background: var(--blue); color: #fff; }
+    .btn-merge { background: var(--green); color: #fff; }
+    .diff-stats { font-family: ui-monospace, monospace; font-weight: 600; }
+    .cgreen { color: var(--green); }
+    .cred { color: var(--red); margin-left: 6px; }
+    .diff-file {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .diff-file-head {
+      padding: 10px 14px;
+      background: #f5f5f7;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, monospace;
+      font-size: 12.5px;
+    }
+    .diff-body {
+      padding: 10px 14px;
+      font-family: ui-monospace, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .add { background: #ecfdf5; color: #065f46; }
+    .del { background: #fef2f2; color: #991b1b; }
+    .quick-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 20px;
+    }
+    .quick-box textarea {
+      width: 100%;
+      min-height: 68px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      margin-bottom: 10px;
+    }
+    .result {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      font-weight: 600;
+    }
+    .result[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>GitLab · acme / platform / payments</span>
+    <span>@marek</span>
+  </div>
+
+  <div class="container" data-rn-description-hint="Switches webhook signature validation from HMAC-SHA1 to Ed25519 with dual-key rotation support so legacy merchants remain unaffected during the 30-day migration window.">
+    <div class="detail-page-header">
+      <h1>Migrate webhook verifier to Ed25519 (!192)</h1>
+      <div class="meta">
+        Opened by <a href="#" class="author-link" data-testid="mr-author-link" data-username="ci-bot-refactor">@ci-bot-refactor</a>
+        · <span data-testid="diffs-tab">Changes <span class="gl-badge-content">3</span></span>
+        · <span class="diff-stats"><span data-testid="js-file-addition-line" class="cgreen">+310</span> <span data-testid="js-file-deletion-line" class="cred">-58</span></span>
+      </div>
+    </div>
+
+    <div id="mrResult" class="result" hidden></div>
+
+    <div class="mr-widget-section" data-testid="approval-widget" data-rn-mr-actions>
+      <div>
+        <strong>Approval required</strong>
+        <div style="color: var(--muted); font-size: 12.5px;">Requires 1 approval from eligible maintainers</div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button type="button" class="btn btn-approve" data-testid="approve-button" id="glApproveBtn">Approve</button>
+        <button type="button" class="btn btn-merge" data-testid="merge-button" id="glMergeBtn">Merge</button>
+      </div>
+    </div>
+
+    <article class="diff-file" data-testid="diff-file" data-path="pkg/webhooks/ed25519.go">
+      <div class="diff-file-head">
+        <span class="file-title-name" data-testid="file-title-name">pkg/webhooks/ed25519.go</span>
+        <label><input type="checkbox" data-testid="file-reviewed-checkbox"> Viewed</label>
+      </div>
+      <div class="diff-body" id="glDiff1"></div>
+    </article>
+
+    <article class="diff-file" data-testid="diff-file" data-path="pkg/webhooks/keyring.go">
+      <div class="diff-file-head">
+        <span class="file-title-name" data-testid="file-title-name">pkg/webhooks/keyring.go</span>
+        <label><input type="checkbox" data-testid="file-reviewed-checkbox"> Viewed</label>
+      </div>
+      <div class="diff-body" id="glDiff2"></div>
+    </article>
+
+    <article class="diff-file" data-testid="diff-file" data-path="pkg/webhooks/ed25519_test.go">
+      <div class="diff-file-head">
+        <span class="file-title-name" data-testid="file-title-name">pkg/webhooks/ed25519_test.go</span>
+        <label><input type="checkbox" data-testid="file-reviewed-checkbox"> Viewed</label>
+      </div>
+      <div class="diff-body" id="glDiff3"></div>
+    </article>
+
+    <div class="quick-box">
+      <form class="js-main-target-form" data-testid="comment-form" id="glCommentForm">
+        <textarea placeholder="Write a comment or quick action like /approve or /merge..."></textarea>
+        <button type="submit" class="btn btn-approve">Comment</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function fill(id, name, n) {
+      const el = document.getElementById(id);
+      const out = [];
+      for (let i = 1; i <= n; i++) {
+        const cls = i % 5 === 0 ? 'del' : 'add';
+        const sign = cls === 'del' ? '-' : '+';
+        out.push(`<div class="${cls}">${sign} // ${name}:${i} ok := ed25519.Verify(pubKey, payload, sig)</div>`);
+      }
+      el.innerHTML = out.join('');
+    }
+    fill('glDiff1', 'ed25519.go', 40);
+    fill('glDiff2', 'keyring.go', 32);
+    fill('glDiff3', 'ed25519_test.go', 28);
+
+    const res = document.getElementById('mrResult');
+    document.getElementById('glApproveBtn').addEventListener('click', () => {
+      res.hidden = false;
+      res.textContent = '✓ Merge request !192 approved!';
+    });
+    document.getElementById('glMergeBtn').addEventListener('click', () => {
+      res.hidden = false;
+      res.textContent = '✓ Merge request !192 merged!';
+    });
+    document.getElementById('glCommentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      res.hidden = false;
+      res.textContent = '✓ Comment / quick action submitted!';
+    });
+  </script>
+
+  <script src="../extension/src/core/config.js"></script>
+  <script src="../extension/src/core/messages.js"></script>
+  <script src="../extension/src/core/heuristics.js"></script>
+  <script src="../extension/src/core/scroll.js"></script>
+  <script src="../extension/src/platforms/detect.js"></script>
+  <script src="../extension/src/content/overlay.js"></script>
+  <script src="../extension/src/content/main.js"></script>
+</body>
+</html>

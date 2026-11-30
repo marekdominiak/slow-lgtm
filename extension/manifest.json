@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "Review Nudge",
+  "version": "0.1.0",
+  "description": "Playful, 100% local nudges that help you slow down on GitHub PRs and GitLab MRs instead of rubber-stamping.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://github.com/*",
+    "https://gitlab.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_title": "Review Nudge",
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*/*/pull/*",
+        "https://gitlab.com/*/-/merge_requests/*"
+      ],
+      "js": [
+        "src/core/config.js",
+        "src/core/messages.js",
+        "src/core/heuristics.js",
+        "src/core/scroll.js",
+        "src/platforms/detect.js",
+        "src/content/overlay.js",
+        "src/content/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "review-nudge@local.dev",
+      "strict_min_version": "121.0"
+    }
+  }
+}

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Nudge — Options</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-brand">
+        <img src="../icons/icon48.png" alt="Review Nudge icon" class="hero-icon">
+        <div>
+          <h1>Review Nudge</h1>
+          <p class="subtitle">Playful, non-blocking reminders to slow down on GitHub PRs and GitLab MRs.</p>
+        </div>
+      </div>
+      <div class="privacy-pill" title="Zero network calls, zero analytics, zero telemetry">
+        <span class="dot"></span> 100% Local · No Telemetry
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>Behavior &amp; Features</h2>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span>
+              <strong>Enable Review Nudge</strong>
+              <small>Master switch for all nudges and tracking</small>
+            </span>
+            <input type="checkbox" id="enabled">
+          </label>
+
+          <label class="toggle-row">
+            <span>
+              <strong>Observe-only mode</strong>
+              <small>Track review stats quietly without showing overlays or toasts</small>
+            </span>
+            <input type="checkbox" id="observeOnly">
+          </label>
+
+          <label class="toggle-row">
+            <span>
+              <strong>Nudge on Approve</strong>
+              <small>Show playful overlay when approving below time-per-line threshold</small>
+            </span>
+            <input type="checkbox" id="nudgeOnApprove">
+          </label>
+
+          <label class="toggle-row">
+            <span>
+              <strong>Nudge on Merge</strong>
+              <small>Show playful overlay when merging below threshold</small>
+            </span>
+            <input type="checkbox" id="nudgeOnMerge">
+          </label>
+
+          <label class="toggle-row">
+            <span>
+              <strong>Skip merge nudge on your own PRs</strong>
+              <small>Don't nag you for "reviewing too fast" when merging code you authored</small>
+            </span>
+            <input type="checkbox" id="skipOwnPrMerge">
+          </label>
+
+          <label class="toggle-row">
+            <span>
+              <strong>Scroll-speed nudge</strong>
+              <small>Funny toast when flying through the diff at warp speed</small>
+            </span>
+            <input type="checkbox" id="scrollNudgeEnabled">
+          </label>
+
+          <label class="toggle-row">
+            <span>
+              <strong>Read-the-description nudge</strong>
+              <small>Gentle reminder when jumping straight to the diff without checking Overview</small>
+            </span>
+            <input type="checkbox" id="descriptionNudgeEnabled">
+          </label>
+
+          <label class="toggle-row">
+            <span>
+              <strong>"Nice review" badge</strong>
+              <small>Celebrate genuine review engagement once threshold &amp; file coverage are met</small>
+            </span>
+            <input type="checkbox" id="niceReviewBadgeEnabled">
+          </label>
+
+          <label class="toggle-row">
+            <span>
+              <strong>Show subtle corner timer pill</strong>
+              <small>Compact pill in bottom-right showing live active time vs target</small>
+            </span>
+            <input type="checkbox" id="showStatusPill">
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Thresholds &amp; Heuristics</h2>
+        <p class="hint">
+          Required review time uses effective lines (deletions weighted lower, lockfiles discounted) with a gentle diminishing-returns curve above 250 lines.
+        </p>
+        <div class="field-grid">
+          <label class="field">
+            <span>Seconds per effective line</span>
+            <input type="number" id="secondsPerLine" min="0.05" max="10" step="0.05">
+          </label>
+
+          <label class="field">
+            <span>Minimum threshold (sec)</span>
+            <input type="number" id="minSeconds" min="3" max="600" step="1">
+          </label>
+
+          <label class="field">
+            <span>Maximum threshold (sec)</span>
+            <input type="number" id="maxSeconds" min="10" max="1800" step="5">
+          </label>
+
+          <label class="field">
+            <span>Ignore tiny PRs under (lines)</span>
+            <input type="number" id="minLinesToNudge" min="0" max="500" step="1">
+          </label>
+
+          <label class="field">
+            <span>Deletion weight (0.0 – 1.0)</span>
+            <input type="number" id="deletionWeight" min="0" max="1" step="0.05">
+          </label>
+
+          <label class="field">
+            <span>Idle timeout (sec)</span>
+            <input type="number" id="idleTimeoutSec" min="5" max="180" step="1">
+          </label>
+
+          <label class="field">
+            <span>Fast-scroll threshold (screens/sec)</span>
+            <input type="number" id="scrollSpeedVhPerSec" min="1" max="15" step="0.2">
+          </label>
+
+          <label class="field">
+            <span>Scroll nudge cooldown (sec)</span>
+            <input type="number" id="scrollCooldownSec" min="10" max="600" step="5">
+          </label>
+        </div>
+      </section>
+
+      <section class="card card-wide">
+        <div class="card-head">
+          <h2>Rotating Messages</h2>
+          <button type="button" id="resetMessagesBtn" class="btn btn-ghost">Reset messages</button>
+        </div>
+        <p class="hint">
+          One message per line. Supported placeholders:
+          <code>{lines}</code>, <code>{effectiveLines}</code>, <code>{seconds}</code>,
+          <code>{requiredSeconds}</code>, <code>{action}</code>, <code>{actionLabel}</code>,
+          <code>{filesViewed}</code>, <code>{totalFiles}</code>.
+        </p>
+
+        <div class="message-grid">
+          <label class="field">
+            <span>Approve / Merge speedcheck pop-up</span>
+            <textarea id="msgApproveMerge" rows="6"></textarea>
+          </label>
+
+          <label class="field">
+            <span>Fast-scroll toast</span>
+            <textarea id="msgScrollFast" rows="5"></textarea>
+          </label>
+
+          <label class="field">
+            <span>Read-the-description nudge</span>
+            <textarea id="msgReadDescription" rows="4"></textarea>
+          </label>
+
+          <label class="field">
+            <span>"Nice review" badge</span>
+            <textarea id="msgNiceReview" rows="4"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Self-Hosted GitLab / GitHub Enterprise</h2>
+        <p class="hint">
+          <code>github.com</code> and <code>gitlab.com</code> work out of the box. Add a self-hosted origin below — Review Nudge requests permission <strong>only for that exact host</strong>.
+        </p>
+        <div class="inline-form">
+          <input type="url" id="customHostInput" placeholder="https://gitlab.company.internal">
+          <button type="button" id="addHostBtn" class="btn btn-primary">Add host</button>
+        </div>
+        <ul id="customHostsList" class="chip-list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Snoozed Repositories</h2>
+        <p class="hint">Repos you've temporarily muted from the extension popup.</p>
+        <ul id="snoozedReposList" class="chip-list"></ul>
+      </section>
+
+      <section class="card card-wide">
+        <div class="card-head">
+          <h2>Local Review Log ("I really reviewed it")</h2>
+          <div class="btn-group">
+            <button type="button" id="exportDataBtn" class="btn btn-ghost">Export JSON</button>
+            <button type="button" id="clearHistoryBtn" class="btn btn-danger">Clear local history</button>
+          </div>
+        </div>
+        <p class="hint">
+          Stored strictly in <code>chrome.storage.local</code> on this device (capped at 200 entries). Never synced or uploaded.
+        </p>
+        <div id="logContainer" class="log-table-wrap"></div>
+      </section>
+    </main>
+
+    <footer class="save-bar">
+      <span id="saveStatus" class="save-status" aria-live="polite"></span>
+      <div class="btn-group">
+        <button type="button" id="resetAllBtn" class="btn btn-ghost">Reset all defaults</button>
+        <button type="button" id="saveBtn" class="btn btn-primary">Save settings</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="core/config.js"></script>
+  <script src="core/messages.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

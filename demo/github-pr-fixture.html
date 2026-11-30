@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en"
+  data-rn-platform="github"
+  data-rn-repo="acme/billing-service"
+  data-rn-pr-id="418"
+  data-rn-view="diff"
+  data-rn-viewer="marek"
+  data-rn-author="alex-ai-pair"
+  data-rn-overview-url="#overview-description">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="user-login" content="marek">
+  <title>Refactor invoice retry queue (#418) · acme/billing-service</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #238636;
+      --green-text: #3fb950;
+      --red-text: #f85149;
+      --blue: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+    }
+    .topbar {
+      background: #010409;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .repo-crumb { font-weight: 600; color: var(--blue); }
+    .demo-banner {
+      background: rgba(79, 70, 229, 0.16);
+      border-bottom: 1px solid rgba(129, 140, 248, 0.35);
+      padding: 8px 24px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .demo-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .demo-btn {
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      background: rgba(79, 70, 229, 0.25);
+      color: #e0e7ff;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 24px 120px; }
+    .gh-header { margin-bottom: 16px; }
+    .gh-header h1 { margin: 0 0 6px; font-size: 26px; font-weight: 500; }
+    .gh-header h1 span { color: var(--muted); font-weight: 300; }
+    .gh-header-meta { display: flex; align-items: center; gap: 10px; color: var(--muted); flex-wrap: wrap; }
+    .state-badge {
+      background: var(--green);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .author { color: var(--text); font-weight: 600; text-decoration: none; }
+    .tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tab-list { display: flex; gap: 4px; }
+    .tab {
+      padding: 10px 14px;
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      font-weight: 500;
+    }
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: #f78166;
+      font-weight: 600;
+    }
+    .Counter {
+      background: rgba(110, 118, 129, 0.4);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-left: 4px;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 8px;
+      position: relative;
+    }
+    #diffstat { font-family: ui-monospace, monospace; font-weight: 600; }
+    .color-fg-success { color: var(--green-text); }
+    .color-fg-danger { color: var(--red-text); margin-left: 4px; }
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+      border: 1px solid rgba(240, 246, 252, 0.1);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .review-popover {
+      position: absolute;
+      right: 0;
+      top: 40px;
+      width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+      z-index: 50;
+    }
+    .review-popover[hidden] { display: none; }
+    .review-popover textarea {
+      width: 100%;
+      min-height: 70px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 12px;
+      font: inherit;
+    }
+    .radio-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: flex-start; cursor: pointer; }
+    .radio-row small { display: block; color: var(--muted); }
+    .file {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .file-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+    }
+    .file-info a { color: var(--text); text-decoration: none; font-weight: 600; }
+    .diff-code {
+      margin: 0;
+      padding: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: var(--bg);
+    }
+    .diff-line { padding: 1px 14px; white-space: pre-wrap; }
+    .diff-add { background: rgba(46, 160, 67, 0.16); color: #aff5b4; }
+    .diff-del { background: rgba(248, 81, 73, 0.16); color: #ffdcd7; }
+    .diff-ctx { color: #c9d1d9; }
+    .merge-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      background: var(--surface);
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .action-toast {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+      font-weight: 600;
+    }
+    .action-toast[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="repo-crumb">acme / billing-service</span>
+    <span style="color: var(--muted); font-size: 12px;">Signed in as <strong>marek</strong></span>
+  </div>
+
+  <div class="demo-banner" data-rn-description-hint="Replaces the legacy cron-based invoice retry worker with an idempotent outbox queue backed by Postgres SKIP LOCKED. Prevents duplicate Stripe charges during webhook timeouts and adds exponential backoff with dead-letter alerts.">
+    <span><strong>Review Nudge Local Demo Fixture (GitHub PR)</strong> — try clicking Approve or Confirm merge right away, or scroll fast!</span>
+    <div class="demo-controls">
+      <button type="button" class="demo-btn" id="btnDemoScroll">Trigger Scroll Nudge</button>
+      <button type="button" class="demo-btn" id="btnDemoNice">Trigger Nice Review</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="gh-header">
+      <h1>Refactor invoice retry queue and add idempotency keys <span>#418</span></h1>
+      <div class="gh-header-meta">
+        <span class="state-badge">Open</span>
+        <span><a href="#" class="author" data-testid="pr-author">alex-ai-pair</a> wants to merge 6 commits into <code>main</code> from <code>feat/idempotent-retry-queue</code></span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab-list">
+        <a href="#overview-description" class="tab">Conversation</a>
+        <a href="#commits" class="tab">Commits <span class="Counter">6</span></a>
+        <a href="#checks" class="tab">Checks <span class="Counter">4</span></a>
+        <a href="#files" class="tab active">Files changed <span id="files_tab_counter" class="Counter">4</span></a>
+      </div>
+      <div class="toolbar">
+        <span id="diffstat" data-testid="diffstat">
+          <span class="color-fg-success">+468</span>
+          <span class="color-fg-danger">−44</span>
+        </span>
+        <button type="button" id="toggleReviewBtn" class="btn-primary js-reviews-toggle">Review changes ▾</button>
+
+        <div id="pull-requests-review-menu" class="review-popover" data-rn-review-form hidden>
+          <form action="/acme/billing-service/pull/418/reviews" id="reviewForm">
+            <textarea placeholder="Leave a comment"></textarea>
+            <label class="radio-row">
+              <input type="radio" name="pull_request_review[event]" value="comment">
+              <span><strong>Comment</strong><small>Submit general feedback without explicit approval.</small></span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="pull_request_review[event]" value="approve" checked>
+              <span><strong>Approve</strong><small>Submit feedback and approve merging these changes.</small></span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="pull_request_review[event]" value="reject">
+              <span><strong>Request changes</strong><small>Submit feedback that must be addressed before merging.</small></span>
+            </label>
+            <button type="submit" class="btn-primary" id="submitReviewBtn">Submit review</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="actionResult" class="action-toast" hidden></div>
+
+    <div class="file" data-tagsearch-path="src/billing/retryQueue.ts" data-details-container-group="file">
+      <div class="file-header">
+        <div class="file-info">
+          <span class="diffstat" aria-label="184 additions & 22 deletions">+184 −22</span>
+          <a href="#" data-path="src/billing/retryQueue.ts">src/billing/retryQueue.ts</a>
+        </div>
+        <label><input type="checkbox" class="js-reviewed-checkbox"> Viewed</label>
+      </div>
+      <div class="diff-code" id="diff1"></div>
+    </div>
+
+    <div class="file" data-tagsearch-path="src/billing/idempotencyStore.ts" data-details-container-group="file">
+      <div class="file-header">
+        <div class="file-info">
+          <span class="diffstat" aria-label="142 additions & 10 deletions">+142 −10</span>
+          <a href="#" data-path="src/billing/idempotencyStore.ts">src/billing/idempotencyStore.ts</a>
+        </div>
+        <label><input type="checkbox" class="js-reviewed-checkbox"> Viewed</label>
+      </div>
+      <div class="diff-code" id="diff2"></div>
+    </div>
+
+    <div class="file" data-tagsearch-path="src/billing/retryQueue.test.ts" data-details-container-group="file">
+      <div class="file-header">
+        <div class="file-info">
+          <span class="diffstat" aria-label="96 additions & 8 deletions">+96 −8</span>
+          <a href="#" data-path="src/billing/retryQueue.test.ts">src/billing/retryQueue.test.ts</a>
+        </div>
+        <label><input type="checkbox" class="js-reviewed-checkbox"> Viewed</label>
+      </div>
+      <div class="diff-code" id="diff3"></div>
+    </div>
+
+    <div class="file" data-tagsearch-path="package-lock.json" data-details-container-group="file">
+      <div class="file-header">
+        <div class="file-info">
+          <span class="diffstat" aria-label="46 additions & 4 deletions">+46 −4</span>
+          <a href="#" data-path="package-lock.json">package-lock.json</a>
+        </div>
+        <label><input type="checkbox" class="js-reviewed-checkbox"> Viewed</label>
+      </div>
+      <div class="diff-code">
+        <div class="diff-line diff-ctx">@@ -1024,4 +1024,46 @@</div>
+        <div class="diff-line diff-add">+    "node_modules/pg-pool": { "version": "3.7.0", "integrity": "sha512-..." }</div>
+      </div>
+    </div>
+
+    <div class="merge-box" data-testid="merge-box" data-rn-merge-box>
+      <div>
+        <strong>All checks have passed</strong>
+        <div style="color: var(--muted); font-size: 12.5px;">4 successful checks · No conflicts with base branch</div>
+      </div>
+      <form class="js-merge-pull-request" id="mergeForm">
+        <button type="submit" class="btn-primary js-merge-commit-button" id="mergeBtn">Confirm merge</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Populate realistic scrollable diff lines
+    function fillDiff(elId, prefix, count) {
+      const el = document.getElementById(elId);
+      const lines = [];
+      for (let i = 1; i <= count; i++) {
+        const cls = i % 7 === 0 ? 'diff-del' : i % 3 === 0 ? 'diff-ctx' : 'diff-add';
+        const sign = cls === 'diff-del' ? '-' : cls === 'diff-add' ? '+' : ' ';
+        lines.push(`<div class="diff-line ${cls}">${sign}  // ${prefix} line ${i}: await outbox.claimNextJob({ lockTimeoutMs: 30_000, attempt: ${i} });</div>`);
+      }
+      el.innerHTML = lines.join('');
+    }
+    fillDiff('diff1', 'retryQueue', 55);
+    fillDiff('diff2', 'idempotencyStore', 45);
+    fillDiff('diff3', 'retryQueue.test', 35);
+
+    const reviewMenu = document.getElementById('pull-requests-review-menu');
+    const actionResult = document.getElementById('actionResult');
+    document.getElementById('toggleReviewBtn').addEventListener('click', () => {
+      reviewMenu.hidden = !reviewMenu.hidden;
+    });
+
+    document.getElementById('reviewForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      reviewMenu.hidden = true;
+      actionResult.hidden = false;
+      actionResult.textContent = '✓ Pull request review submitted (Approve) — native action completed!';
+    });
+
+    document.getElementById('mergeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      actionResult.hidden = false;
+      actionResult.textContent = '✓ Pull request #418 merged — native merge action completed!';
+    });
+
+    document.getElementById('btnDemoScroll').addEventListener('click', () => {
+      window.__REVIEW_NUDGE_DEBUG__ && window.__REVIEW_NUDGE_DEBUG__.triggerScrollNudgeDemo();
+    });
+    document.getElementById('btnDemoNice').addEventListener('click', () => {
+      window.__REVIEW_NUDGE_DEBUG__ && window.__REVIEW_NUDGE_DEBUG__.triggerNiceReviewDemo();
+    });
+  </script>
+
+  <!-- Load Review Nudge scripts directly for zero-install local demo -->
+  <script src="../extension/src/core/config.js"></script>
+  <script src="../extension/src/core/messages.js"></script>
+  <script src="../extension/src/core/heuristics.js"></script>
+  <script src="../extension/src/core/scroll.js"></script>
+  <script src="../extension/src/platforms/detect.js"></script>
+  <script src="../extension/src/content/overlay.js"></script>
+  <script src="../extension/src/content/main.js"></script>
+</body>
+</html>

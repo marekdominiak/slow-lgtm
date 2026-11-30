@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Nudge</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup">
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon48.png" alt="Review Nudge" class="logo">
+        <div>
+          <h1>Review Nudge</h1>
+          <span class="tag">100% local · playful pacing</span>
+        </div>
+      </div>
+      <button type="button" id="openOptionsBtn" class="icon-btn" title="Open Options">⚙</button>
+    </header>
+
+    <div id="permissionBanner" class="banner" hidden>
+      <p>Site access isn't granted for this host yet.</p>
+      <button type="button" id="grantPermBtn" class="btn btn-primary">Grant access</button>
+    </div>
+
+    <main id="statusBody">
+      <div class="empty-state">
+        <p>Open a GitHub Pull Request or GitLab Merge Request to see live review pacing here.</p>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <button type="button" id="optionsLinkBtn" class="btn btn-ghost">Thresholds &amp; Messages</button>
+    </footer>
+  </div>
+
+  <script src="core/config.js"></script>
+  <script src="core/messages.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "review-nudge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playful, 100% local MV3 browser extension that gently nudges reviewers to slow down on GitHub PRs and GitLab MRs.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
