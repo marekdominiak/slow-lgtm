@@ -231,6 +231,7 @@
     settings,
     isOwnPr = false,
     isSnoozed = false,
+    isPrMuted = false,
     bypassActive = false
   }) {
     if (!settings || !settings.enabled) {
@@ -241,6 +242,9 @@
     }
     if (isSnoozed) {
       return { shouldNudge: false, reason: 'repo_snoozed', triggers: [], requiredSeconds: 0, activeSeconds: 0 };
+    }
+    if (isPrMuted) {
+      return { shouldNudge: false, reason: 'pr_muted', triggers: [], requiredSeconds: 0, activeSeconds: 0 };
     }
     if (bypassActive) {
       return { shouldNudge: false, reason: 'bypass_active', triggers: [], requiredSeconds: 0, activeSeconds: 0 };

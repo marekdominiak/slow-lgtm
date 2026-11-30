@@ -58,8 +58,8 @@ test('prunePrStatsMap keeps newest entries up to limit', () => {
   assert.deepEqual(Object.keys(pruned).sort(), ['fresh', 'mid']);
 });
 
-test('HUMOR_PACKS include playful, sarcastic, speedReader, and architect packs and parseImportedHumorPack validates JSON', () => {
-  for (const id of ['playful', 'sarcastic', 'speedReader', 'architect']) {
+test('HUMOR_PACKS include playful, sarcastic, antiProxy, speedReader, and architect packs and parseImportedHumorPack validates JSON', () => {
+  for (const id of ['playful', 'sarcastic', 'antiProxy', 'speedReader', 'architect']) {
     const msgs = C.getPackMessages(id);
     assert.ok(msgs.approveMerge.length >= 3);
     assert.ok(msgs.scrollFast.length >= 2);

@@ -151,6 +151,11 @@ test('evaluateActionNudge respects own-PR merge, thresholds, observe-only, and s
   const resBypass = H.evaluateActionNudge({ ...base, bypassActive: true });
   assert.equal(resBypass.shouldNudge, false);
   assert.equal(resBypass.reason, 'bypass_active');
+
+  // PR muted ("Don't nudge on this PR") -> never plays middleman
+  const resMuted = H.evaluateActionNudge({ ...base, isPrMuted: true });
+  assert.equal(resMuted.shouldNudge, false);
+  assert.equal(resMuted.reason, 'pr_muted');
 });
 
 test('isNiceReviewQualified requires threshold time and file coverage or comments', () => {

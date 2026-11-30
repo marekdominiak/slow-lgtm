@@ -223,8 +223,31 @@
     .rn-footnote {
       margin: 14px 0 0;
       font-size: 11.5px;
-      opacity: 0.65;
-      line-height: 1.4;
+      opacity: 0.72;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rn-skip-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font: inherit;
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.85;
+    }
+
+    .rn-skip-link:hover {
+      opacity: 1;
     }
 
     /* Floating toast stack */
@@ -430,7 +453,8 @@
       filesViewedText,
       callouts = [],
       onLookAgain,
-      onProceed
+      onProceed,
+      onSkipPr
     }) {
       ensureMounted();
       if (activeDialog) {
@@ -510,9 +534,23 @@
       actions.appendChild(lookAgainBtn);
       actions.appendChild(proceedBtn);
 
-      const footnote = documentRef.createElement('p');
+      const footnote = documentRef.createElement('div');
       footnote.className = 'rn-footnote';
-      footnote.textContent = `Never blocking — "${proceedBtn.textContent}" lets your ${actionLabel} through and logs locally on this browser only.`;
+      const noteText = documentRef.createElement('span');
+      noteText.textContent = `Never blocking — "${proceedBtn.textContent}" lets your ${actionLabel} through locally.`;
+      footnote.appendChild(noteText);
+
+      if (typeof onSkipPr === 'function') {
+        const skipBtn = documentRef.createElement('button');
+        skipBtn.type = 'button';
+        skipBtn.className = 'rn-skip-link';
+        skipBtn.textContent = "Don't nudge on this PR";
+        skipBtn.addEventListener('click', () => {
+          cleanup();
+          onSkipPr();
+        });
+        footnote.appendChild(skipBtn);
+      }
 
       body.appendChild(msgEl);
       body.appendChild(metrics);

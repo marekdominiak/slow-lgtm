@@ -120,6 +120,7 @@
         cachedTotalFiles: Number(existing.cachedTotalFiles) || 0,
         cachedUnresolved: existing.cachedUnresolved || null,
         cachedChecklist: existing.cachedChecklist || null,
+        mutedForPr: Boolean(existing.mutedForPr),
         updatedAt: Date.now()
       };
     }
@@ -141,6 +142,7 @@
       cachedTotalFiles: 0,
       cachedUnresolved: null,
       cachedChecklist: null,
+      mutedForPr: false,
       updatedAt: Date.now()
     };
   }
@@ -295,7 +297,7 @@
 
   function checkDescriptionNudge() {
     if (!route || !prRecord || !timer) return;
-    if (isRepoSnoozed(route.repoKey)) return;
+    if (isRepoSnoozed(route.repoKey) || prRecord.mutedForPr) return;
 
     const snap = timer.getSnapshot();
     const hasDesc = prRecord.cachedDescriptionChars >= settings.descriptionMinChars;
@@ -428,6 +430,7 @@
       settings,
       isOwnPr: authorInfo.isOwnPr,
       isSnoozed: isRepoSnoozed(route.repoKey),
+      isPrMuted: Boolean(prRecord && prRecord.mutedForPr),
       bypassActive: now < bypassUntil
     });
 
@@ -520,6 +523,22 @@
             autoHideMs: 5000
           });
         }
+      },
+      onSkipPr: async () => {
+        if (prRecord) {
+          prRecord.mutedForPr = true;
+          await persistPrRecord();
+        }
+        bypassUntil = Date.now() + 10000;
+        updateStatusUi();
+        if (
+          originalTarget &&
+          originalTarget.isConnected &&
+          !originalTarget.disabled &&
+          typeof originalTarget.click === 'function'
+        ) {
+          originalTarget.click();
+        }
       }
     });
   }
@@ -587,7 +606,7 @@
     if (!route.isDiffView || !settings.enabled || settings.observeOnly || !settings.scrollNudgeEnabled) {
       return;
     }
-    if (isRepoSnoozed(route.repoKey)) return;
+    if (isRepoSnoozed(route.repoKey) || prRecord.mutedForPr) return;
 
     const snap = timer.getSnapshot(now);
     const requiredSec = RN.computeRequiredSeconds(diffMeta.effectiveLines, settings);

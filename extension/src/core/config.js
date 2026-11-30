@@ -67,10 +67,11 @@
         approveMerge: [
           'Oh wow, {seconds}s for {lines} lines? Truly a once-in-a-generation mind. Really {action}?',
           'Incredible. You audited {lines} lines in {seconds}s by sheer telepathy. Go ahead and {action}?',
-          'Sure, ship {lines} lines after {seconds}s. What\'s the worst that could happen on a Friday?',
+          'Sure, ship {lines} lines after {seconds}s. What\'s the worst that could happen on a Friday at 4:55 PM?',
           'No need to read those {lines} lines — production is basically a staging environment anyway ({seconds}s).',
           'Ah yes, the classic "{seconds}-second vibes check" on a {lines}-line AI PR. Really {action}?',
-          'Even the LLM spent longer hallucinating these {lines} lines than you spent reading them ({seconds}s).'
+          'Even the LLM spent longer hallucinating these {lines} lines than you spent reading them ({seconds}s).',
+          '10-line PR: 45 comments about variable naming. {lines}-line PR: {seconds}s and "LGTM 🚀". Classic.'
         ],
         scrollFast: [
           'You must be a super-fast reader. Like, Guinness Book of World Records fast.',
@@ -163,6 +164,46 @@
         uncheckedChecklist: [
           '{uncheckedTasks} of {totalTasks} verification checklist items aren\'t checked yet. Worth a quick sanity check?',
           'Template checklist still has {uncheckedTasks} unchecked items — migrations, tests, and rollback all good?'
+        ]
+      }
+    },
+    antiProxy: {
+      id: 'antiProxy',
+      name: 'No Meat-Proxy / LGTM Roast',
+      tagline: 'Classic dev-community roasts for auto-approvers and rubber-stamp proxies.',
+      messages: {
+        approveMerge: [
+          'Don\'t be a meat-proxy! You\'re an engineer, not a carbon-based `200 OK` auto-approve webhook ({seconds}s on {lines} lines).',
+          '10-line PR: 45 comments and a design meeting. {lines}-line PR: {seconds}s and "LGTM 🚀". Really {action}?',
+          'Compliance cosplay detected: AI wrote {lines} lines, CI turned green, and you spent {seconds}s clicking {action}.',
+          'Congratulations, you\'re officially a passenger in your own codebase ({lines} lines in {seconds}s). Really {action}?',
+          'LGTM = "Lord Guide This Migration" ({seconds}s on {lines} lines). Ship it and let Monday\'s on-call sort it out?',
+          'If you auto-approve {lines} lines in {seconds}s, we could replace your review button with a 3-line cron job.',
+          'Green CI means it compiled — not that {lines} unread lines won\'t melt production at 4:55 PM on Friday.',
+          'Auto-approving every MR turns code review into shared blame in `git blame`. Spend more than {seconds}s first?'
+        ],
+        scrollFast: [
+          'Classic senior-dev poker face: scrolling aggressively at 60fps, nodding slowly, preparing to type "LGTM, nice refactor!"',
+          'You\'re scrolling so fast you\'re basically a human `git merge --no-verify`.',
+          'Eyes glazed over at line 12? Slow down before you rubber-stamp a recursive infinite loop.',
+          'Scrolling past 400 lines thinking "I ain\'t reading all that, CI is green" — we see you!'
+        ],
+        readDescription: [
+          'Skipping the PR description to hit Approve faster? Don\'t be a blind auto-approve proxy — read the "why" first.',
+          'No description read yet — sure you want to co-sign a diff without knowing what problem it solves?'
+        ],
+        niceReview: [
+          'Not a rubber-stamp proxy! Real human review detected ({seconds}s across {filesViewed} files). Respect.',
+          'You actually read the code ({seconds}s) instead of just typing "LGTM 🚀". Your team owes you coffee.'
+        ],
+        unresolvedComments: [
+          'The AI bots left {botUnresolvedCount} unresolved comments and you\'re clicking {action} anyway. The bots: "Am I a joke to you?"',
+          '{unresolvedCount} open threads still unresolved — ignoring them now just turns them into a post-mortem ticket later.',
+          'Rubber-stamping past {unresolvedCount} unresolved comments ({botUnresolvedCount} from bots)? Bold compliance cosplay.'
+        ],
+        uncheckedChecklist: [
+          '{uncheckedTasks} of {totalTasks} checklist boxes unchecked — "tested locally" was clearly approved in spirit only.',
+          'PR template has {uncheckedTasks} unchecked items. Sure you want to co-sign a blank checklist?'
         ]
       }
     }
