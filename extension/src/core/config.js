@@ -206,6 +206,42 @@
           'PR template has {uncheckedTasks} unchecked items. Sure you want to co-sign a blank checklist?'
         ]
       }
+    },
+    philosophical: {
+      id: 'philosophical',
+      name: 'Philosophical & Reflective',
+      tagline: 'Quiet Stoic and craftsmanship reflections on attention, ownership, and time.',
+      messages: {
+        approveMerge: [
+          'If nobody reads these {lines} lines before they enter main, who truly understands the system anymore? ({seconds}s — really {action}?)',
+          'To {action} in {seconds}s what a machine wrote in seconds is to inherit a house you never walked through ({lines} lines).',
+          'Speed is often the illusion of progress; the real cost is paid later in silence ({seconds}s on {lines} lines). Really {action}?',
+          'When machines write faster than humans think, attention becomes the rarest craft of all. Spend a moment more before you {action}?',
+          'You are not merely clicking {action} on {lines} lines — you are signing a quiet contract with your future self ({seconds}s).',
+          'Code is read far more often than it is written, unless nobody reads it at all. {lines} lines in {seconds}s — really {action}?'
+        ],
+        scrollFast: [
+          'Fast scrolling feels like moving forward, yet little is truly seen. Pause for a breath.',
+          'The eye can skim a thousand lines and still miss the single assumption that matters.',
+          'Haste is the enemy of clarity — let one function settle before moving to the next.'
+        ],
+        readDescription: [
+          'Every diff is an answer to a question. The PR description holds the question.',
+          'Without knowing the intent, we can only judge the syntax. Take a brief look at Overview first.'
+        ],
+        niceReview: [
+          'Presence over velocity ({seconds}s across {filesViewed} files). Good craft is quiet, deliberate, and rare.',
+          'Thank you for giving this change real attention ({seconds}s). Systems stay sane because someone cared enough to look.'
+        ],
+        unresolvedComments: [
+          '{unresolvedCount} unanswered questions do not vanish when merged — they simply wait for a less convenient hour.',
+          'Even an imperfect bot ({botUnresolvedCount} open notes) can point at a blind spot. Worth a glance before you {action}?'
+        ],
+        uncheckedChecklist: [
+          'A checklist left unchecked ({uncheckedTasks} of {totalTasks}) is a quiet bet against Murphy\'s Law.',
+          'Rituals like checklists exist because memory is fragile ({uncheckedTasks} unchecked). Still {action}?'
+        ]
+      }
     }
   };
 
