@@ -422,7 +422,7 @@
     );
     if ((inMergeArea || isMergeSelector) && (isMergeSelector || GITHUB_MERGE_RE.test(label))) {
       // On GitHub's two-step merge box, if a visible "Confirm ..." button doesn't exist yet and this opens the confirm form,
-      // wait — if the button itself is a direct submit or confirm or single-step merge button, intercept it!
+      // If the button itself is a direct submit, confirm, or single-step merge button, intercept it.
       if (
         button.getAttribute('type') === 'submit' ||
         /confirm|bypass|immediately|auto-merge|merge queue/i.test(label) ||

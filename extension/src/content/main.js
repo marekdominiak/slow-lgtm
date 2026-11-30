@@ -410,7 +410,7 @@
       visible: true,
       state,
       text: `${modePrefix}${RN.formatDuration(snap.diffActiveSec)}${targetSuffix}${idleSuffix}`,
-      title: `Review Nudge — ${diffMeta.totalLines} lines (+${diffMeta.additions} −${diffMeta.deletions}), ${dwelled.length} files dwelled`
+      title: `Review Nudge: ${diffMeta.totalLines} lines (+${diffMeta.additions} -${diffMeta.deletions}), ${dwelled.length} files dwelled`
     });
   }
 
@@ -519,7 +519,7 @@
             id: 'rn-bypass-cleared',
             tone: 'info',
             title: 'Review Nudge · Cleared',
-            message: `You're cleared for 10 seconds — click ${actionLabel} again to proceed.`,
+            message: `You're cleared for 10 seconds. Click ${actionLabel} again to proceed.`,
             autoHideMs: 5000
           });
         }

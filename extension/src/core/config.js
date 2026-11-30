@@ -40,7 +40,7 @@
         ],
         readDescription: [
           'Skipped the plot? There\'s a PR description waiting on the Overview tab.',
-          'Jumping straight into the diff without reading the description — brave, or chaotic neutral?',
+          'Jumping straight into the diff without reading the description: brave, or chaotic neutral?',
           'Quick tip: the PR description might explain *why* this exists before you judge *how* it\'s written.'
         ],
         niceReview: [
@@ -51,7 +51,7 @@
         unresolvedComments: [
           '{unresolvedCount} unresolved comments ({botUnresolvedCount} from AI bots) are still sitting there. Feeling lucky?',
           'Heads up: {unresolvedCount} open review threads haven\'t been resolved yet. Really {action}?',
-          'An AI reviewer left {botUnresolvedCount} unresolved comments — bold move ignoring the machines!'
+          'An AI reviewer left {botUnresolvedCount} unresolved comments. Bold move ignoring the machines!'
         ],
         uncheckedChecklist: [
           '{uncheckedTasks} of {totalTasks} PR checklist items are still unchecked. Decorative checkboxes, or worth a glance?',
@@ -68,7 +68,7 @@
           'Oh wow, {seconds}s for {lines} lines? Truly a once-in-a-generation mind. Really {action}?',
           'Incredible. You audited {lines} lines in {seconds}s by sheer telepathy. Go ahead and {action}?',
           'Sure, ship {lines} lines after {seconds}s. What\'s the worst that could happen on a Friday at 4:55 PM?',
-          'No need to read those {lines} lines — production is basically a staging environment anyway ({seconds}s).',
+          'No need to read those {lines} lines; production is basically a staging environment anyway ({seconds}s).',
           'Ah yes, the classic "{seconds}-second vibes check" on a {lines}-line AI PR. Really {action}?',
           'Even the LLM spent longer hallucinating these {lines} lines than you spent reading them ({seconds}s).',
           '10-line PR: 45 comments about variable naming. {lines}-line PR: {seconds}s and "LGTM 🚀". Classic.'
@@ -77,7 +77,7 @@
           'You must be a super-fast reader. Like, Guinness Book of World Records fast.',
           'Impressive technique: if you scroll fast enough, the bugs blur into clean code.',
           'Ah, the "absorb architecture via peripheral vision at 60fps" method. Classic.',
-          'Scanning code at warp speed — compilers hate this one weird trick.'
+          'Scanning code at warp speed: compilers hate this one weird trick.'
         ],
         readDescription: [
           'Who needs context? Reading the PR description is purely for mortals.',
@@ -85,7 +85,7 @@
           'The author wrote a whole description on Overview, and you chose vibes instead.'
         ],
         niceReview: [
-          'Wait — you actually read the diff ({seconds}s, {filesViewed} files)? I\'m honestly speechless.',
+          'Wait, you actually read the diff ({seconds}s, {filesViewed} files)? I\'m honestly speechless.',
           'Look at you, doing real engineering ({seconds}s). I have nothing sarcastic left to say.',
           'Actual human review detected ({seconds}s). Rare sighting in the wild.'
         ],
@@ -106,14 +106,14 @@
       tagline: 'Pure awe at your supernatural reading velocity.',
       messages: {
         approveMerge: [
-          'You must be a super-fast reader — {lines} lines absorbed in {seconds}s! Really {action}?',
+          'You must be a super-fast reader: {lines} lines absorbed in {seconds}s! Really {action}?',
           'At {lines} lines per {seconds}s, you could read War and Peace before your coffee cools. {actionLabel}?',
           'Photographic memory activated: {lines} lines processed in {seconds}s flat. Sure about {action}?',
           'Blink-and-approve world championship: {seconds}s for {lines} lines. Lock in your {action}?'
         ],
         scrollFast: [
           'You must be a super-fast reader! My eyeballs are dizzy just watching your scrollbar.',
-          'Whoa — 1,000 lines per second! Did you install a neural link or just oil the scroll wheel?',
+          'Whoa, 1,000 lines per second! Did you install a neural link or just oil the scroll wheel?',
           'Speed-reading champion detected. Mind slowing down to mortal velocity for a sec?'
         ],
         readDescription: [
@@ -121,7 +121,7 @@
           'Zoomed straight past Overview! There\'s a real description waiting back there.'
         ],
         niceReview: [
-          'Took your time ({seconds}s across {filesViewed} files) — proof that slowing down works!',
+          'Took your time ({seconds}s across {filesViewed} files), proof that slowing down works!',
           'Mortal-speed thorough review ({seconds}s). Quality over velocity unlocked.'
         ],
         unresolvedComments: [
@@ -130,7 +130,7 @@
         ],
         uncheckedChecklist: [
           'Too fast for checkboxes too? {uncheckedTasks} of {totalTasks} PR checklist items are still open.',
-          'Wait — {uncheckedTasks} checklist boxes got left behind in your slipstream!'
+          'Wait, {uncheckedTasks} checklist boxes got left behind in your slipstream!'
         ]
       }
     },
@@ -140,17 +140,17 @@
       tagline: 'Marek-style trade-offs, coupling, and production war stories.',
       messages: {
         approveMerge: [
-          '{lines} lines in {seconds}s — did you check the failure modes, or just the indentation? Really {action}?',
+          '{lines} lines in {seconds}s: did you check the failure modes, or just the indentation? Really {action}?',
           'In {seconds}s you approved {lines} lines of coupling we\'ll maintain for 5 years. Really {action}?',
           'Looks clean at 30,000 feet ({seconds}s / {lines} lines), but what happens when the downstream times out?',
-          'It depends — mostly on whether anyone actually read these {lines} lines ({seconds}s). {actionLabel}?'
+          'It depends. Mostly on whether anyone actually read these {lines} lines ({seconds}s). {actionLabel}?'
         ],
         scrollFast: [
-          'Careful — hidden temporal coupling loves to hide right where you just scrolled past.',
+          'Careful: hidden temporal coupling loves to hide right where you just scrolled past.',
           'Scrolling fast skips the edge cases, and production *always* finds the edge cases.'
         ],
         readDescription: [
-          'Always read the "why" before the "how" — there\'s context waiting in the PR description.',
+          'Always read the "why" before the "how". There\'s context waiting in the PR description.',
           'Architecture starts with intent. Peek at the PR description on Overview first!'
         ],
         niceReview: [
@@ -158,12 +158,12 @@
           'Solid engineering discipline ({seconds}s). Your on-call rotation appreciates this.'
         ],
         unresolvedComments: [
-          '{unresolvedCount} unresolved comments ({botUnresolvedCount} from bots) — open questions tend to become 3am pages.',
+          '{unresolvedCount} unresolved comments ({botUnresolvedCount} from bots). Open questions tend to become 3am pages.',
           'Before you {action}: {unresolvedCount} review threads are still unresolved.'
         ],
         uncheckedChecklist: [
           '{uncheckedTasks} of {totalTasks} verification checklist items aren\'t checked yet. Worth a quick sanity check?',
-          'Template checklist still has {uncheckedTasks} unchecked items — migrations, tests, and rollback all good?'
+          'Template checklist still has {uncheckedTasks} unchecked items: migrations, tests, and rollback all good?'
         ]
       }
     },
@@ -179,18 +179,18 @@
           'Congratulations, you\'re officially a passenger in your own codebase ({lines} lines in {seconds}s). Really {action}?',
           'LGTM = "Lord Guide This Migration" ({seconds}s on {lines} lines). Ship it and let Monday\'s on-call sort it out?',
           'If you auto-approve {lines} lines in {seconds}s, we could replace your review button with a 3-line cron job.',
-          'Green CI means it compiled — not that {lines} unread lines won\'t melt production at 4:55 PM on Friday.',
+          'Green CI means it compiled, not that {lines} unread lines won\'t melt production at 4:55 PM on Friday.',
           'Auto-approving every MR turns code review into shared blame in `git blame`. Spend more than {seconds}s first?'
         ],
         scrollFast: [
           'Classic senior-dev poker face: scrolling aggressively at 60fps, nodding slowly, preparing to type "LGTM, nice refactor!"',
           'You\'re scrolling so fast you\'re basically a human `git merge --no-verify`.',
           'Eyes glazed over at line 12? Slow down before you rubber-stamp a recursive infinite loop.',
-          'Scrolling past 400 lines thinking "I ain\'t reading all that, CI is green" — we see you!'
+          'Scrolling past 400 lines thinking "I ain\'t reading all that, CI is green". We see you!'
         ],
         readDescription: [
-          'Skipping the PR description to hit Approve faster? Don\'t be a blind auto-approve proxy — read the "why" first.',
-          'No description read yet — sure you want to co-sign a diff without knowing what problem it solves?'
+          'Skipping the PR description to hit Approve faster? Don\'t be a blind auto-approve proxy; read the "why" first.',
+          'No description read yet. Sure you want to co-sign a diff without knowing what problem it solves?'
         ],
         niceReview: [
           'Not a rubber-stamp proxy! Real human review detected ({seconds}s across {filesViewed} files). Respect.',
@@ -198,11 +198,11 @@
         ],
         unresolvedComments: [
           'The AI bots left {botUnresolvedCount} unresolved comments and you\'re clicking {action} anyway. The bots: "Am I a joke to you?"',
-          '{unresolvedCount} open threads still unresolved — ignoring them now just turns them into a post-mortem ticket later.',
+          '{unresolvedCount} open threads still unresolved. Ignoring them now just turns them into a post-mortem ticket later.',
           'Rubber-stamping past {unresolvedCount} unresolved comments ({botUnresolvedCount} from bots)? Bold compliance cosplay.'
         ],
         uncheckedChecklist: [
-          '{uncheckedTasks} of {totalTasks} checklist boxes unchecked — "tested locally" was clearly approved in spirit only.',
+          '{uncheckedTasks} of {totalTasks} checklist boxes unchecked. "Tested locally" was clearly approved in spirit only.',
           'PR template has {uncheckedTasks} unchecked items. Sure you want to co-sign a blank checklist?'
         ]
       }
@@ -213,17 +213,17 @@
       tagline: 'Quiet Stoic and craftsmanship reflections on attention, ownership, and time.',
       messages: {
         approveMerge: [
-          'If nobody reads these {lines} lines before they enter main, who truly understands the system anymore? ({seconds}s — really {action}?)',
+          'If nobody reads these {lines} lines before they enter main, who truly understands the system anymore? ({seconds}s, really {action}?)',
           'To {action} in {seconds}s what a machine wrote in seconds is to inherit a house you never walked through ({lines} lines).',
           'Speed is often the illusion of progress; the real cost is paid later in silence ({seconds}s on {lines} lines). Really {action}?',
           'When machines write faster than humans think, attention becomes the rarest craft of all. Spend a moment more before you {action}?',
-          'You are not merely clicking {action} on {lines} lines — you are signing a quiet contract with your future self ({seconds}s).',
-          'Code is read far more often than it is written, unless nobody reads it at all. {lines} lines in {seconds}s — really {action}?'
+          'You are not merely clicking {action} on {lines} lines; you are signing a quiet contract with your future self ({seconds}s).',
+          'Code is read far more often than it is written, unless nobody reads it at all. {lines} lines in {seconds}s: really {action}?'
         ],
         scrollFast: [
           'Fast scrolling feels like moving forward, yet little is truly seen. Pause for a breath.',
           'The eye can skim a thousand lines and still miss the single assumption that matters.',
-          'Haste is the enemy of clarity — let one function settle before moving to the next.'
+          'Haste is the enemy of clarity. Let one function settle before moving to the next.'
         ],
         readDescription: [
           'Every diff is an answer to a question. The PR description holds the question.',
@@ -234,7 +234,7 @@
           'Thank you for giving this change real attention ({seconds}s). Systems stay sane because someone cared enough to look.'
         ],
         unresolvedComments: [
-          '{unresolvedCount} unanswered questions do not vanish when merged — they simply wait for a less convenient hour.',
+          '{unresolvedCount} unanswered questions do not vanish when merged; they simply wait for a less convenient hour.',
           'Even an imperfect bot ({botUnresolvedCount} open notes) can point at a blind spot. Worth a glance before you {action}?'
         ],
         uncheckedChecklist: [

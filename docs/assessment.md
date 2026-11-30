@@ -1,4 +1,4 @@
-# Review Nudge — Feasibility & Architecture Assessment
+# Review Nudge: Feasibility & Architecture Assessment
 
 ## 1. Executive Summary & Verdict
 
@@ -43,7 +43,7 @@ Replacing or cloning GitHub/GitLab buttons breaks under React and Vue reconcilia
    - **GitLab:** `[data-testid="approve-button"]`, `[data-testid="merge-button"]`, legacy `[data-qa-selector="..."]`, review drawer "Approve" checkbox on Submit review, "Set to auto-merge" / "Merge when pipeline succeeds", and quick actions (`/approve`, `/merge`, `/submit_review`) typed into comment textareas on submit or `Cmd/Ctrl+Enter`.
 3. **Avoid fragile blind `.click()` replays:** GitHub's merge box and GitLab's MR widget poll and re-render, so a stored button reference can detach or change state while the overlay is open, and synthetic clicks (`isTrusted === false`) re-enter capture listeners. Instead, when the user clicks **"I really reviewed it"**:
    - Grant a **10-second pass-through window** for this PR/action (logged locally).
-   - Check whether the original button is still `isConnected && !disabled` (or re-query it). If safe, invoke `.click()` inside the pass-through window; otherwise close the modal with a quick toast ("You're cleared for 10s — click it again").
+   - Check whether the original button is still `isConnected && !disabled` (or re-query it). If safe, invoke `.click()` inside the pass-through window; otherwise close the modal with a quick toast ("You're cleared for 10s. Click it again").
 4. **Top-layer & focus-trap safety:** Render overlays in a **Shadow DOM** host using native `<dialog>.showModal()` (top layer) and stop `keydown` propagation from our UI so Primer React dialogs / GitLab modals cannot steal focus or swallow `Escape`.
 
 ### Platform Stability & Visible Fail-Open
@@ -66,12 +66,12 @@ Replacing or cloning GitHub/GitLab buttons breaks under React and Vue reconcilia
 - **Effective line weighting:**
   - Discount deletions (default `0.3×`) since deleting code generally requires less reading time than verifying new logic.
   - Exclude or heavily discount generated/lock files (`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `go.sum`, `Cargo.lock`, `*.min.js`, `*.snap`, and GitHub/GitLab generated-file markers) when file-level stats are available.
-- **Threshold curve:** Skip tiny PRs (`< minLines`, default 15 effective lines). Above that, apply `secondsPerLine` (default `0.35s`) with a **soft diminishing-returns taper** past 250 effective lines (`250 + Math.sqrt((effectiveLines - 250) * 80)`), clamped to `[minSeconds, maxSeconds]` (default `15s–240s`). This keeps the Options knob intuitive while preventing absurd 20-minute demands on huge refactors.
+- **Threshold curve:** Skip tiny PRs (`< minLines`, default 15 effective lines). Above that, apply `secondsPerLine` (default `0.35s`) with a **soft diminishing-returns taper** past 250 effective lines (`250 + Math.sqrt((effectiveLines - 250) * 80)`), clamped to `[minSeconds, maxSeconds]` (default `15s to 240s`). This keeps the Options knob intuitive while preventing absurd 20-minute demands on huge refactors.
 
 ### Handling High-Pain False Positives
 - **Author merging own PR:** Detect when the logged-in viewer matches the PR/MR author. Do **not** nag an author for "reviewing too fast" when merging their own PR (they wrote it!).
 - **Per-file dwell under virtualization:** Track viewed files keyed by **file path** (not DOM node identity) via `IntersectionObserver`, crediting files that accumulate >= 3s of active visibility or were already marked "Viewed" before this session (while ignoring rapid-fire "Viewed" clicking across many files in a few seconds).
-- **"Nice review" badge:** Reward genuine engagement—reaching the time threshold alongside reasonable file coverage or leaving comments—with a subtle, dismissible corner pill instead of only rewarding raw elapsed time.
+- **"Nice review" badge:** Reward genuine engagement (reaching the time threshold alongside reasonable file coverage or leaving comments) with a subtle, dismissible corner pill instead of only rewarding raw elapsed time.
 
 ### Scroll-Velocity Nudge
 - Measure scroll speed in **viewport-heights per second (`vh/s`)** rather than raw `px/s` so behavior is consistent across Retina DPI, zoom levels, and monitor heights.
@@ -92,7 +92,7 @@ Replacing or cloning GitHub/GitLab buttons breaks under React and Vue reconcilia
 - **100% local, zero telemetry:** No network requests, no analytics, no remote config.
 - **Storage hygiene:** Store settings in `chrome.storage.local` (or `sync` for non-sensitive settings only), and keep all per-PR records (which contain private repo names and PR numbers) **strictly in `chrome.storage.local`**, automatically pruned (e.g. capped at 200 recent PRs) with one-click **Export / Wipe local history** in Options.
 - **Store disclosure note:** Even zero-network extensions read page content and require a clear privacy disclosure if ever published to Chrome Web Store or Firefox AMO.
-- **Personal vs. team use:** Best adopted personally or voluntarily by a team (sharing a witty message pack JSON, or via `chrome.storage.managed` for orgs that want a shared default pack without forcing installs). Never send review durations to PR comments or management dashboards—Goodhart's Law turns humor into mouse-jiggler theatre.
+- **Personal vs. team use:** Best adopted personally or voluntarily by a team (sharing a witty message pack JSON, or via `chrome.storage.managed` for orgs that want a shared default pack without forcing installs). Never send review durations to PR comments or management dashboards; Goodhart's Law turns humor into mouse-jiggler theatre.
 
 ---
 
@@ -135,13 +135,13 @@ An independent review of the draft assessment was run on **Claude Opus 5.5**.
    - Zero DOM risk, pure config layer. Opt-in sarcasm solves the tone dilemma: mild default nudges won't annoy newcomers, while teams or workshop participants can switch to **Dry Sarcasm** or **Speed-Reader Roast** in one click and share custom team packs via JSON.
 2. **Unresolved Comments & AI-Bot Threads (Copilot, CodeRabbit, SonarCloud, Qodo, Cursor Bugbot, etc.): Feasibility 8/10.**
    - Detectable via DOM thread containers (`data-resolved="false"`, unresolved GitLab discussions, `[bot]` suffixes, and `Bot` badges) and cached per PR when visiting Overview so the count survives switching to `/files` or `/diffs`.
-   - **Caveat:** Very long GitHub timelines collapse older threads behind "Load more…", so DOM counts act as a reliable **lower bound** — plenty accurate for a playful warning ("3 unresolved comments, 2 from AI bots — still approving?"). Works even when authors merge their own PR!
+   - **Caveat:** Very long GitHub timelines collapse older threads behind "Load more…", so DOM counts act as a reliable **lower bound**, which is plenty accurate for a playful warning ("3 unresolved comments, 2 from AI bots. Still approving?"). Works even when authors merge their own PR!
 3. **Unchecked PR/MR Template Checklists: Feasibility 9/10.**
    - Markdown task lists render as real `<input type="checkbox">` nodes in PR/MR descriptions and cache cleanly across tabs.
    - **False-positive guard:** Templates often include mutually-exclusive *"Type of change"* pickers (`[x] Feature`, `[ ] Bug fix`, `[ ] Breaking change`). We skip warning when at least one box is ticked and all remaining unchecked labels match change-type choice patterns.
 
 ### Is It a Fun, Shareable Project?
-**Yes — genuinely strong shareability for teams, conferences, and workshops**, for four reasons:
+**Yes, genuinely strong shareability for teams, conferences, and workshops**, for four reasons:
 - **Timely, universal pain point:** Every engineering team is feeling AI-PR review fatigue right now, so a relatable, self-aware joke spreads organically in Slack/LinkedIn/workshops.
 - **Funny hook + real utility:** People install it for *"You must be a super-fast reader!"*, and keep it because catching 2 forgotten CodeRabbit comments and 3 unchecked migration checkboxes before clicking Merge actually saves them from incidents.
 - **Zero-trust privacy story:** 100% local, zero telemetry, never blocking, never reports to managers.

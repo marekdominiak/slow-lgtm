@@ -213,7 +213,7 @@
   </div>
 
   <div class="demo-banner" data-rn-description-hint="Replaces the legacy cron-based invoice retry worker with an idempotent outbox queue backed by Postgres SKIP LOCKED. Prevents duplicate Stripe charges during webhook timeouts and adds exponential backoff with dead-letter alerts.">
-    <span><strong>Review Nudge Local Demo Fixture (GitHub PR)</strong> — try clicking Approve or Confirm merge right away!</span>
+    <span><strong>Review Nudge Local Demo Fixture (GitHub PR):</strong> try clicking Approve or Confirm merge right away!</span>
     <div class="demo-controls">
       <select id="demoPackSelect" class="demo-btn" aria-label="Humor pack">
         <option value="playful">Pack: Playful</option>
@@ -382,13 +382,13 @@
       e.preventDefault();
       reviewMenu.hidden = true;
       actionResult.hidden = false;
-      actionResult.textContent = '✓ Pull request review submitted (Approve) — native action completed!';
+      actionResult.textContent = '✓ Pull request review submitted (Approve). Native action completed!';
     });
 
     document.getElementById('mergeForm').addEventListener('submit', (e) => {
       e.preventDefault();
       actionResult.hidden = false;
-      actionResult.textContent = '✓ Pull request #418 merged — native merge action completed!';
+      actionResult.textContent = '✓ Pull request #418 merged. Native merge action completed!';
     });
 
     document.getElementById('btnDemoScroll').addEventListener('click', () => {

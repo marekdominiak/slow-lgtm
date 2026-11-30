@@ -17,9 +17,9 @@ A playful, **100% local** Manifest V3 browser extension (Chrome & Firefox) that 
   - Applies a soft diminishing-returns curve above 250 effective lines so large refactors stay realistic.
 - **Fast-scroll nudge (rate-limited):** Measures scroll speed in **screens/sec (`vh/s`)** so it's DPI/zoom-independent, ignores programmatic file-tree/keyboard jumps, and enforces a configurable cooldown (default 90s) and per-PR cap.
 - **Read-the-description nudge:** Reminds you once per PR if you jump straight into `/files`, `/changes`, or `/diffs` without spending a few seconds on a substantive description (stripping HTML comments and empty PR-template boilerplate).
-- **Humor packs (with JSON import/export):** Switch between **Playful (Default)**, **Dry Sarcasm**, **No Meat-Proxy / LGTM Roast**, **Speed-Reader Roast**, **Software Architect**, and **Philosophical & Reflective** packs in Options — or export/import a custom JSON pack to share with your team or workshop group.
+- **Humor packs (with JSON import/export):** Switch between **Playful (Default)**, **Dry Sarcasm**, **No Meat-Proxy / LGTM Roast**, **Speed-Reader Roast**, **Software Architect**, and **Philosophical & Reflective** packs in Options, or export/import a custom JSON pack to share with your team or workshop group.
 - **Never an annoying middleman:** One click on **"I really reviewed it"** proceeds immediately, or click **"Don't nudge on this PR"** to mute Review Nudge for that PR altogether.
-- **Unresolved comments & AI-bot detection:** Detects open review threads (including Copilot, CodeRabbit, SonarCloud, Qodo, Cursor Bugbot, and other `[bot]` reviewers) and gently calls them out before Approve or Merge — even when merging your own PR.
+- **Unresolved comments & AI-bot detection:** Detects open review threads (including Copilot, CodeRabbit, SonarCloud, Qodo, Cursor Bugbot, and other `[bot]` reviewers) and gently calls them out before Approve or Merge, even when merging your own PR.
 - **Unchecked PR/MR checklist detection:** Spots unchecked Markdown template tasks (`- [ ]`) in PR/MR descriptions while smartly ignoring mutually-exclusive *"Type of change"* radio-style checklists.
 - **"Nice review" badge:** Recognizes genuine human attention (threshold time + per-file dwell keyed by file path, or review comments) with a subtle emerald badge and leaves you alone.
 - **Options page & Popup:** Tune every threshold, edit rotating message lists, add self-hosted GitLab / GitHub Enterprise origins with **exact-origin** permissions, toggle Observe-only mode or per-repo snooze, inspect hook health, and export or wipe your local log.
@@ -28,7 +28,7 @@ A playful, **100% local** Manifest V3 browser extension (Chrome & Firefox) that 
 
 ## Install (Load Unpacked)
 
-No build step required — load `extension/` directly.
+No build step required. Load `extension/` directly.
 
 ### Chrome / Edge / Brave / Arc
 1. Open `chrome://extensions` (or `brave://extensions`, `edge://extensions`).
@@ -107,4 +107,4 @@ Runs unit tests covering heuristics, active/idle timing, effective-line weightin
 ## Privacy
 
 - **Zero network calls:** Review Nudge never fetches remote resources or phones home.
-- **Local-only storage:** Settings, per-PR timers (capped at 200), and "I really reviewed it" logs (capped at 200) live strictly in `chrome.storage.local` — never `storage.sync` — and can be exported or wiped anytime from Options.
+- **Local-only storage:** Settings, per-PR timers (capped at 200), and "I really reviewed it" logs (capped at 200) live strictly in `chrome.storage.local` (never `storage.sync`), and can be exported or wiped anytime from Options.

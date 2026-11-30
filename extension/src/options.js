@@ -83,7 +83,7 @@
     if (tagline) {
       tagline.textContent = pack
         ? pack.tagline
-        : 'Custom message set — edit freely or export as JSON to share with your team.';
+        : 'Custom message set: edit freely or export as JSON to share with your team.';
     }
   }
 
@@ -296,7 +296,7 @@
       const text = await file.text();
       const imported = RN.parseImportedHumorPack(text);
       if (!imported) {
-        setStatus('Invalid humor pack JSON — expected a "messages" object with message arrays.', true);
+        setStatus('Invalid humor pack JSON: expected a "messages" object with message arrays.', true);
         return;
       }
       renderPackMeta('custom');

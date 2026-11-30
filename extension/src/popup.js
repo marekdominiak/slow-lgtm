@@ -79,7 +79,7 @@
 
     const hooks = document.createElement('div');
     hooks.className = 'hooks-row';
-    hooks.innerHTML = `<span>Hooks on page</span><span>Approve <span class="${approveOk ? 'ok' : 'miss'}">${approveOk ? '✓' : '–'}</span> · Merge <span class="${mergeOk ? 'ok' : 'miss'}">${mergeOk ? '✓' : '–'}</span></span>`;
+    hooks.innerHTML = `<span>Hooks on page</span><span>Approve <span class="${approveOk ? 'ok' : 'miss'}">${approveOk ? '✓' : '-'}</span> · Merge <span class="${mergeOk ? 'ok' : 'miss'}">${mergeOk ? '✓' : '-'}</span></span>`;
 
     const actions = document.createElement('div');
     actions.className = 'actions';

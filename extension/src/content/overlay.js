@@ -537,7 +537,7 @@
       const footnote = documentRef.createElement('div');
       footnote.className = 'rn-footnote';
       const noteText = documentRef.createElement('span');
-      noteText.textContent = `Never blocking — "${proceedBtn.textContent}" lets your ${actionLabel} through locally.`;
+      noteText.textContent = `Never blocking: "${proceedBtn.textContent}" lets your ${actionLabel} through locally.`;
       footnote.appendChild(noteText);
 
       if (typeof onSkipPr === 'function') {

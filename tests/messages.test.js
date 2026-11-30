@@ -6,12 +6,12 @@ const C = require('../extension/src/core/config.js');
 const M = require('../extension/src/core/messages.js');
 
 test('renderTemplate interpolates placeholders and leaves unknown keys intact', () => {
-  const out = M.renderTemplate('{lines} lines in {seconds}s — really {action}? {unknown}', {
+  const out = M.renderTemplate('{lines} lines in {seconds}s: really {action}? {unknown}', {
     lines: 500,
     seconds: 10,
     action: 'merge'
   });
-  assert.equal(out, '500 lines in 10s — really merge? {unknown}');
+  assert.equal(out, '500 lines in 10s: really merge? {unknown}');
 });
 
 test('formatDuration formats seconds and minutes cleanly', () => {
