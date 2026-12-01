@@ -1,4 +1,4 @@
-# Review Nudge: Feasibility & Architecture Assessment
+# Slow LGTM: Feasibility & Architecture Assessment
 
 ## 1. Executive Summary & Verdict
 
@@ -24,7 +24,7 @@ AI coding assistants have dramatically increased PR size and volume while review
 | **Team rollout** | Opt-in (or `chrome.storage.managed` for shared message packs) | Share `.user.js` | Org-wide by default | Org-wide + opt-in |
 
 ### Known Bypass Surfaces (Intentional)
-Because Review Nudge is a **playful self-coaching tool** rather than a compliance gate, it intentionally does **not** attempt to cover non-browser paths: `gh pr review --approve`, `gh pr merge`, IDE PR extensions (VS Code GitHub/GitLab), mobile apps, API calls, or auto-merge triggered outside the browser.
+Because Slow LGTM is a **playful self-coaching tool** rather than a compliance gate, it intentionally does **not** attempt to cover non-browser paths: `gh pr review --approve`, `gh pr merge`, IDE PR extensions (VS Code GitHub/GitLab), mobile apps, API calls, or auto-merge triggered outside the browser.
 
 ### Cross-Browser & Distribution Notes
 - **Self-hosted GitLab / GHE:** Declare `optional_host_permissions` in the manifest, but at runtime call `chrome.permissions.request({ origins: ["https://gitlab.acme.io/*"] })` **only for the exact origin** the user enters in Options (triggered by a user click), then register content scripts dynamically via `chrome.scripting.registerContentScripts`. Never prompt for "read and change all your data on all websites."

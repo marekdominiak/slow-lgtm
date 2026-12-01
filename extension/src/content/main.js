@@ -331,7 +331,7 @@
       overlay.showToast({
         id: 'rn-description-nudge',
         tone: 'description',
-        title: 'Review Nudge · Context First',
+        title: 'Slow LGTM · Context First',
         message: msg,
         previewText: previewText ? `Preview: "${previewText}"` : '',
         ctaLabel: 'Read description',
@@ -366,7 +366,7 @@
       overlay.updateStatusPill({
         visible: true,
         state: 'snoozed',
-        text: 'Review Nudge · snoozed',
+        text: 'Slow LGTM · snoozed',
         title: `Nudges snoozed for ${route.repo}`
       });
       return;
@@ -410,7 +410,7 @@
       visible: true,
       state,
       text: `${modePrefix}${RN.formatDuration(snap.diffActiveSec)}${targetSuffix}${idleSuffix}`,
-      title: `Review Nudge: ${diffMeta.totalLines} lines (+${diffMeta.additions} -${diffMeta.deletions}), ${dwelled.length} files dwelled`
+      title: `Slow LGTM: ${diffMeta.totalLines} lines (+${diffMeta.additions} -${diffMeta.deletions}), ${dwelled.length} files dwelled`
     });
   }
 
@@ -518,7 +518,7 @@
           overlay.showToast({
             id: 'rn-bypass-cleared',
             tone: 'info',
-            title: 'Review Nudge · Cleared',
+            title: 'Slow LGTM · Cleared',
             message: `You're cleared for 10 seconds. Click ${actionLabel} again to proceed.`,
             autoHideMs: 5000
           });
@@ -546,7 +546,7 @@
   function onWindowClickCapture(event) {
     if (!route || !settings.enabled) return;
     // Ignore clicks coming from our own Shadow DOM UI
-    if (event.target && event.target.id === 'review-nudge-shadow-host') return;
+    if (event.target && event.target.id === 'slow-lgtm-shadow-host') return;
 
     // Suppress scroll velocity spike right after file-tree or anchor clicks
     if (event.target && typeof event.target.closest === 'function' && event.target.closest('a, [role="treeitem"]')) {
@@ -585,7 +585,7 @@
 
   function onWindowKeydownCapture(event) {
     if (!route || !settings.enabled) return;
-    if (event.target && event.target.id === 'review-nudge-shadow-host') return;
+    if (event.target && event.target.id === 'slow-lgtm-shadow-host') return;
 
     // Suppress scroll spikes on End/Home/PageDown/Find jumps
     if (['End', 'Home', 'PageDown', 'PageUp'].includes(event.key) || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'f')) {
@@ -625,7 +625,7 @@
       overlay.showToast({
         id: 'rn-scroll-nudge',
         tone: 'scroll',
-        title: `Review Nudge · ${res.speedVhPerSec} screens/sec`,
+        title: `Slow LGTM · ${res.speedVhPerSec} screens/sec`,
         message: msg,
         autoHideMs: 7000
       });
@@ -817,7 +817,7 @@
       overlay.showToast({
         id: 'rn-scroll-nudge',
         tone: 'scroll',
-        title: 'Review Nudge · 4.8 screens/sec',
+        title: 'Slow LGTM · 4.8 screens/sec',
         message: msg,
         autoHideMs: 0
       });

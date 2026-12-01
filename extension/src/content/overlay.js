@@ -9,7 +9,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const HOST_ID = 'review-nudge-shadow-host';
+  const HOST_ID = 'slow-lgtm-shadow-host';
 
   const STYLES = `
     :host {
@@ -477,7 +477,7 @@
       const eyebrow = documentRef.createElement('span');
       eyebrow.className = 'rn-eyebrow';
       eyebrow.id = 'rn-modal-title';
-      eyebrow.innerHTML = '<span class="rn-badge-dot"></span> Review Nudge · Speedcheck';
+      eyebrow.innerHTML = '<span class="rn-badge-dot"></span> Slow LGTM · Speedcheck';
 
       const closeBtn = documentRef.createElement('button');
       closeBtn.type = 'button';

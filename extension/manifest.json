@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Review Nudge",
+  "name": "Slow LGTM",
   "version": "0.1.0",
   "description": "Playful, 100% local nudges that help you slow down on GitHub PRs and GitLab MRs instead of rubber-stamping.",
   "icons": {
@@ -24,7 +24,7 @@
     "service_worker": "src/background.js"
   },
   "action": {
-    "default_title": "Review Nudge",
+    "default_title": "Slow LGTM",
     "default_popup": "src/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -56,7 +56,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "review-nudge@local.dev",
+      "id": "slow-lgtm@local.dev",
       "strict_min_version": "121.0"
     }
   }

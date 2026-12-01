@@ -271,7 +271,7 @@
       const s = readFormIntoSettings();
       const pack = RN.HUMOR_PACKS[s.humorPack];
       const payload = {
-        name: pack ? pack.name : 'Custom Review Nudge Pack',
+        name: pack ? pack.name : 'Custom Slow LGTM Pack',
         version: 1,
         messages: s.messages
       };
@@ -279,7 +279,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `review-nudge-pack-${s.humorPack || 'custom'}.json`;
+      a.download = `slow-lgtm-pack-${s.humorPack || 'custom'}.json`;
       a.click();
       URL.revokeObjectURL(url);
       setStatus('Exported shareable Humor Pack JSON.');
@@ -363,7 +363,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'review-nudge-local-export.json';
+      a.download = 'slow-lgtm-local-export.json';
       a.click();
       URL.revokeObjectURL(url);
       setStatus('Exported local JSON.');

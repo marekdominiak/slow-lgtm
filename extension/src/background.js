@@ -1,7 +1,7 @@
 'use strict';
 
 const CUSTOM_HOSTS_KEY = 'rn_custom_hosts_v1';
-const DYNAMIC_SCRIPT_ID = 'review-nudge-custom-hosts';
+const DYNAMIC_SCRIPT_ID = 'slow-lgtm-custom-hosts';
 
 const CONTENT_SCRIPT_FILES = [
   'src/core/config.js',
@@ -52,7 +52,7 @@ async function syncCustomHostScripts() {
       }
     ]);
   } catch (err) {
-    console.warn('[Review Nudge] Failed to register custom host scripts:', err);
+    console.warn('[Slow LGTM] Failed to register custom host scripts:', err);
   }
 }
 

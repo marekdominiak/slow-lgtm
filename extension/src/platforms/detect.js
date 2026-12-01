@@ -37,7 +37,7 @@
     if (doc && doc.documentElement && doc.documentElement.dataset && doc.documentElement.dataset.rnPlatform) {
       const ds = doc.documentElement.dataset;
       const platform = ds.rnPlatform;
-      const repo = ds.rnRepo || 'demo/review-nudge-fixture';
+      const repo = ds.rnRepo || 'demo/slow-lgtm-fixture';
       const id = ds.rnPrId || '42';
       const view = ds.rnView || 'diff';
       const overviewUrl = ds.rnOverviewUrl || '#overview';
