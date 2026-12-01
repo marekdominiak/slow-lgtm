@@ -2,8 +2,25 @@
 
 A playful, **100% local** Manifest V3 browser extension (Chrome & Firefox) that gently nudges code reviewers to slow down on **GitHub Pull Requests** and **GitLab Merge Requests** instead of rubber-stamping 500-line AI-generated diffs in 10 seconds.
 
-- **Good-natured, never blocking:** You can always proceed in one click ("I really reviewed it").
+- **Good-natured, never blocking:** You can always proceed in one click ("I really reviewed it") or mute a PR altogether.
 - **Zero servers, zero telemetry:** All thresholds, per-PR engagement timers, and local override logs stay strictly in `chrome.storage.local`.
+
+![Slow LGTM speedcheck modal intercepting a quick approval with unresolved AI-bot comments and unchecked PR checklist callouts](docs/screenshots/github-speedcheck-modal.png)
+
+---
+
+## Screenshots
+
+### Read-the-Description & Fast-Scroll Nudges
+![Context First description nudge and rate-limited fast-scroll toast](docs/screenshots/scroll-and-description-nudges.png)
+
+### "Nice Review" Reward Badge
+![Emerald Nice Review badge celebrating real human engagement](docs/screenshots/nice-review-badge.png)
+
+### Options & Shareable Humor Packs
+![Slow LGTM Options page with toggles and thresholds](docs/screenshots/options-settings.png)
+
+![6 built-in Humor Packs with JSON import and export](docs/screenshots/options-humor-packs.png)
 
 ---
 
