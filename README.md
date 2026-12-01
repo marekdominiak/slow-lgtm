@@ -43,20 +43,31 @@ A playful, **100% local** Manifest V3 browser extension (Chrome & Firefox) that 
 
 ---
 
-## Install (Load Unpacked)
+## Install
 
-No build step required. Load `extension/` directly.
+### Option A: Download from GitHub Releases
+Download the latest package from [GitHub Releases](https://github.com/marekdominiak/slow-lgtm/releases):
+- **Chrome / Edge / Brave / Arc:** Download `slow-lgtm-chrome-v*.zip`, unzip it, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the unzipped folder.
+- **Firefox (121+):** Download `slow-lgtm-firefox-v*.zip` (or `.xpi`), open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on...**, and select the downloaded file (or unzip and select `manifest.json`).
 
-### Chrome / Edge / Brave / Arc
+### Option B: Load Directly from Source (No Build Step)
+
+#### Chrome / Edge / Brave / Arc
 1. Open `chrome://extensions` (or `brave://extensions`, `edge://extensions`).
 2. Enable **Developer mode** (top right).
 3. Click **Load unpacked** and select the [`extension/`](extension/) folder from this repo.
 4. Visit any GitHub PR (`https://github.com/<owner>/<repo>/pull/<number>`) or GitLab MR (`https://gitlab.com/<group>/<project>/-/merge_requests/<iid>`).
 
-### Firefox (121+)
+#### Firefox (121+)
 1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on…** and select `extension/manifest.json`.
+2. Click **Load Temporary Add-on...** and select `extension/manifest.json`.
 3. If Firefox prompts for host access, click the Slow LGTM toolbar icon and grant access for `github.com` / `gitlab.com`.
+
+#### Build Packages Locally
+```bash
+npm run package
+```
+Generates `slow-lgtm-chrome-v*.zip`, `slow-lgtm-firefox-v*.zip`, `slow-lgtm-firefox-v*.xpi`, and `SHA256SUMS.txt` in `dist/`.
 
 ### Self-Hosted GitLab / GitHub Enterprise
 Open **Slow LGTM -> Options**, scroll to **Self-Hosted GitLab / GitHub Enterprise**, enter your origin (e.g. `https://gitlab.company.internal`), and click **Add host**. The extension requests browser permission **only for that exact host** and dynamically registers its content scripts.
