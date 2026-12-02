@@ -148,6 +148,16 @@
       </div>
     </div>
 
+    <div class="mr-widget-section gl-drawer" data-testid="review-drawer" style="display:block;">
+      <strong>Submit your review (GitLab drawer fixture)</strong>
+      <div style="margin: 10px 0; display:flex; gap:16px; flex-wrap:wrap;">
+        <label><input type="radio" name="gl_review_state" value="reviewed"> Comment</label>
+        <label><input type="radio" name="gl_review_state" value="approved" checked> Approve (Submit feedback and approve these changes.)</label>
+        <label><input type="radio" name="gl_review_state" value="requested_changes"> Request changes</label>
+      </div>
+      <button type="button" class="btn btn-approve" data-testid="submit-review" id="glSubmitReviewBtn">Submit review</button>
+    </div>
+
     <article class="diff-file" data-testid="diff-file" data-path="pkg/webhooks/ed25519.go">
       <div class="diff-file-head">
         <span class="file-title-name" data-testid="file-title-name">pkg/webhooks/ed25519.go</span>
@@ -196,9 +206,21 @@
     fill('glDiff3', 'ed25519_test.go', 28);
 
     const res = document.getElementById('mrResult');
-    document.getElementById('glApproveBtn').addEventListener('click', () => {
+    const approveBtn = document.getElementById('glApproveBtn');
+    approveBtn.addEventListener('click', () => {
+      if (approveBtn.textContent === 'Approve') {
+        approveBtn.textContent = 'Revoke approval';
+        res.hidden = false;
+        res.textContent = '✓ Merge request !192 approved! (Button now says "Revoke approval")';
+      } else {
+        approveBtn.textContent = 'Approve';
+        res.hidden = false;
+        res.textContent = '✓ Approval revoked (no popup triggered).';
+      }
+    });
+    document.getElementById('glSubmitReviewBtn').addEventListener('click', () => {
       res.hidden = false;
-      res.textContent = '✓ Merge request !192 approved!';
+      res.textContent = '✓ GitLab review drawer submitted!';
     });
     document.getElementById('glMergeBtn').addEventListener('click', () => {
       res.hidden = false;

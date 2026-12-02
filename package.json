@@ -1,6 +1,6 @@
 {
   "name": "slow-lgtm",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Slow LGTM: a playful, 100% local MV3 browser extension that gently nudges reviewers to slow down on GitHub PRs and GitLab MRs.",
   "license": "MIT",

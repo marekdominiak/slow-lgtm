@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Slow LGTM",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Playful, 100% local nudges that help you slow down on GitHub PRs and GitLab MRs instead of rubber-stamping.",
   "icons": {
     "16": "icons/icon16.png",

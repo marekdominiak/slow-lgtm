@@ -110,13 +110,75 @@ test('classifyClick detects GitHub Approve submit only when Approve radio is sel
   assert.equal(P.classifyClick('github', submitBtnComment, {}), null);
 });
 
-test('classifyClick and classifyKeydownCommit detect GitLab Approve, Merge, and quick actions', () => {
+test('classifyClick and classifyKeydownCommit detect GitLab Approve, Merge, quick actions, and review drawer while ignoring Revoke approval', () => {
   const glApproveBtn = makeElement({
     textContent: 'Approve',
     matchesSelectors: ['[data-testid="approve-button"]']
   });
   glApproveBtn.closest = (sel) => (sel.includes('button') ? glApproveBtn : null);
   assert.equal(P.classifyClick('gitlab', glApproveBtn, {})?.action, 'approve');
+
+  // GitLab reuses [data-testid="approve-button"] for "Revoke approval" - must NOT trigger!
+  const glRevokeBtn = makeElement({
+    textContent: 'Revoke approval',
+    matchesSelectors: ['[data-testid="approve-button"]']
+  });
+  glRevokeBtn.closest = (sel) => (sel.includes('button') ? glRevokeBtn : null);
+  assert.equal(P.classifyClick('gitlab', glRevokeBtn, {}), null);
+
+  // Modern GitLab "Submit your review" drawer with radio buttons (Comment / Approve / Request changes)
+  const glApproveRadio = makeElement({ value: 'approved', checked: true });
+  const glCommentRadio = makeElement({ value: 'reviewed', checked: true });
+
+  const approveDrawer = makeElement();
+  approveDrawer.querySelectorAll = (sel) => (sel.includes('radio') && sel.includes(':checked') ? [glApproveRadio] : []);
+  const submitReviewBtnApprove = makeElement({
+    textContent: 'Submit review',
+    matchesSelectors: ['[data-testid="submit-review"]']
+  });
+  submitReviewBtnApprove.closest = (sel) => {
+    if (sel.includes('button')) return submitReviewBtnApprove;
+    if (sel.includes('.gl-drawer')) return approveDrawer;
+    return null;
+  };
+  assert.equal(P.classifyClick('gitlab', submitReviewBtnApprove, {})?.action, 'approve');
+
+  // Same drawer with Comment selected -> must NOT trigger!
+  const commentDrawer = makeElement();
+  commentDrawer.querySelectorAll = (sel) => (sel.includes('radio') && sel.includes(':checked') ? [glCommentRadio] : []);
+  const submitReviewBtnComment = makeElement({
+    textContent: 'Submit review',
+    matchesSelectors: ['[data-testid="submit-review"]']
+  });
+  submitReviewBtnComment.closest = (sel) => {
+    if (sel.includes('button')) return submitReviewBtnComment;
+    if (sel.includes('.gl-drawer')) return commentDrawer;
+    return null;
+  };
+  assert.equal(P.classifyClick('gitlab', submitReviewBtnComment, {}), null);
+
+  // Radio matched via label text ("Approve Submit feedback and approve these changes.") even if value is non-standard
+  const labelOnlyRadio = makeElement({ value: '1', checked: true });
+  labelOnlyRadio.closest = (sel) =>
+    sel.includes('label') ? { textContent: 'Approve\nSubmit feedback and approve these changes.' } : null;
+  const labelDrawer = makeElement();
+  labelDrawer.querySelectorAll = (sel) => (sel.includes('radio') && sel.includes(':checked') ? [labelOnlyRadio] : []);
+  const submitBtnLabelDrawer = makeElement({ textContent: 'Submit review' });
+  submitBtnLabelDrawer.closest = (sel) => {
+    if (sel.includes('button')) return submitBtnLabelDrawer;
+    if (sel.includes('.gl-drawer')) return labelDrawer;
+    return null;
+  };
+  assert.equal(P.classifyClick('gitlab', submitBtnLabelDrawer, {})?.action, 'approve');
+
+  // Cmd/Ctrl+Enter inside GitLab review drawer textarea when Approve radio is selected
+  const drawerTextarea = makeElement({ value: 'LGTM' });
+  drawerTextarea.closest = (sel) => (sel.includes('.gl-drawer') ? approveDrawer : null);
+  approveDrawer.querySelector = (sel) => (sel.includes('submit-review') ? submitReviewBtnApprove : null);
+  assert.equal(
+    P.classifyKeydownCommit('gitlab', { key: 'Enter', metaKey: true, ctrlKey: false, target: drawerTextarea }, {})?.action,
+    'approve'
+  );
 
   const glMergeBtn = makeElement({
     textContent: 'Set to auto-merge',

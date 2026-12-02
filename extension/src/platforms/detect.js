@@ -14,7 +14,8 @@
 
   const GITHUB_SUBMIT_REVIEW_RE = /^(submit review|approve|approve changes)$/i;
 
-  const GITLAB_APPROVE_RE = /^approve$/i;
+  const GITLAB_APPROVE_RE = /^approve(\s+additionally)?$/i;
+  const GITLAB_REVOKE_RE = /\b(revoke|unapprove|remove approval|cancel)\b/i;
   const GITLAB_MERGE_RE =
     /^(merge|merge immediately|set to auto-merge|merge when pipeline succeeds|merge when checks pass)$/i;
 
@@ -435,6 +436,54 @@
     return null;
   }
 
+  function isGitLabApproveSelected(scopeEl, doc) {
+    const root = scopeEl || doc;
+    if (!root || typeof root.querySelectorAll !== 'function') return false;
+
+    // 1. Modern GitLab "Submit your review" drawer radio buttons (Comment / Approve / Request changes)
+    const checkedRadios = root.querySelectorAll('input[type="radio"]:checked');
+    for (const radio of checkedRadios) {
+      const val = String(radio.value || '').trim().toLowerCase();
+      if (val === 'approve' || val === 'approved') return true;
+
+      const ariaLabel = normalizeText(radio.getAttribute('aria-label') || '');
+      if (/^approve\b/i.test(ariaLabel) && !GITLAB_REVOKE_RE.test(ariaLabel)) return true;
+
+      // Check associated label via id, wrapping <label>, or parent radio wrapper (.gl-form-radio / .custom-radio)
+      let labelText = '';
+      const id = radio.getAttribute('id');
+      if (id && doc && typeof doc.querySelector === 'function') {
+        try {
+          const escapedId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : id.replace(/"/g, '\\"');
+          const forLabel = doc.querySelector(`label[for="${escapedId}"]`);
+          if (forLabel) labelText = normalizeText(forLabel.textContent);
+        } catch {
+          // ignore malformed id
+        }
+      }
+      if (!labelText && typeof radio.closest === 'function') {
+        const wrapper = radio.closest('label, .gl-form-radio, .custom-radio, .custom-control');
+        if (wrapper) labelText = normalizeText(wrapper.textContent);
+      }
+      if (/^approve\b/i.test(labelText) && !GITLAB_REVOKE_RE.test(labelText)) return true;
+    }
+
+    // ARIA radio fallback
+    const ariaRadios = root.querySelectorAll('[role="radio"][aria-checked="true"]');
+    for (const r of ariaRadios) {
+      const txt = normalizeText(r.textContent);
+      if (/^approve\b/i.test(txt) && !GITLAB_REVOKE_RE.test(txt)) return true;
+    }
+
+    // 2. Legacy GitLab review drawer Approve checkbox
+    const approveCheck = root.querySelector(
+      '[data-testid="approve-mr-checkbox"], input[type="checkbox"][name*="approve" i], input[type="checkbox"][aria-label*="approve" i]'
+    );
+    if (approveCheck && approveCheck.checked) return true;
+
+    return false;
+  }
+
   function classifyGitLabClick(target, doc) {
     if (!target || typeof target.closest !== 'function') return null;
     const button = target.closest('button, input[type="submit"], [role="button"]');
@@ -444,6 +493,12 @@
       button.textContent || button.getAttribute('aria-label') || button.value || ''
     );
 
+    // Never intercept "Revoke approval", "Unapprove", "Remove approval", or Cancel buttons
+    // (GitLab reuses [data-testid="approve-button"] for "Revoke approval"!)
+    if (GITLAB_REVOKE_RE.test(label)) {
+      return null;
+    }
+
     // 1. Direct Approve button
     if (
       button.matches('[data-testid="approve-button"], [data-qa-selector="approve_button"], [data-qa-selector="approve-button"], [data-rn-action="approve"]') ||
@@ -452,13 +507,15 @@
       return { action: 'approve', element: button, label };
     }
 
-    // 2. GitLab Review Drawer "Submit review" with "Approve" checkbox checked
-    const reviewDrawer = button.closest('[data-testid="review-drawer"], .batch-comments-review-bar, [data-rn-review-drawer]');
-    if (reviewDrawer && /submit review/i.test(label)) {
-      const approveCheck = reviewDrawer.querySelector(
-        '[data-testid="approve-mr-checkbox"], input[type="checkbox"][name*="approve" i], input[type="checkbox"][aria-label*="approve" i]'
+    // 2. GitLab Review Drawer "Submit review" (supports both modern Approve radio and legacy Approve checkbox)
+    const isSubmitReviewBtn =
+      button.matches('[data-testid="submit-review"], [data-testid="submit-review-button"]') ||
+      /^submit review$/i.test(label);
+    if (isSubmitReviewBtn) {
+      const reviewDrawer = button.closest(
+        '[data-testid="review-drawer"], [data-testid="submit-review-dropdown"], .gl-drawer, .batch-comments-review-bar, [role="dialog"], form, [data-rn-review-drawer]'
       );
-      if (approveCheck && approveCheck.checked) {
+      if (isGitLabApproveSelected(reviewDrawer || doc, doc)) {
         return { action: 'approve', element: button, label };
       }
     }
@@ -507,6 +564,16 @@
         return { action: 'approve', element: submitBtn || target, label: 'Cmd/Ctrl+Enter approve' };
       }
     } else if (platform === 'gitlab') {
+      const reviewDrawer = target.closest(
+        '[data-testid="review-drawer"], [data-testid="submit-review-dropdown"], .gl-drawer, .batch-comments-review-bar, [role="dialog"], [data-rn-review-drawer]'
+      );
+      if (reviewDrawer && isGitLabApproveSelected(reviewDrawer, doc)) {
+        const submitBtn = reviewDrawer.querySelector(
+          '[data-testid="submit-review"], [data-testid="submit-review-button"], button[type="submit"]'
+        );
+        return { action: 'approve', element: submitBtn || target, label: 'Cmd/Ctrl+Enter approve' };
+      }
+
       const form = target.closest('form, [data-testid="comment-form"], [data-rn-comment-form]');
       const qaAction = detectGitLabQuickAction(form);
       if (qaAction) {
@@ -541,7 +608,7 @@
     if (platform === 'gitlab') {
       const hasApproveHook = Boolean(
         doc.querySelector(
-          '[data-testid="approve-button"], [data-qa-selector="approve_button"], [data-qa-selector="approve-button"], [data-rn-action="approve"]'
+          '[data-testid="approve-button"], [data-qa-selector="approve_button"], [data-qa-selector="approve-button"], [data-testid="submit-review"], [data-testid="submit-review-button"], [data-rn-action="approve"]'
         )
       );
       const hasMergeHook = Boolean(
